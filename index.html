@@ -61,6 +61,7 @@ button:disabled { opacity: .4 }
 .arrow.bad .line { stroke: var(--bad) } .arrow.bad .head { fill: var(--bad) }
 .arrow.hint .line { stroke: var(--accent); animation: pulse .6s ease-in-out infinite alternate }
 .arrow.hint .head { fill: var(--accent) }
+.arrow .ring { fill: var(--accent-soft); stroke: var(--accent); stroke-width: .05; stroke-dasharray: .12 .08 }
 @keyframes pulse { to { stroke-width: .26 } }
 @media (prefers-reduced-motion: reduce) { .arrow.hint .line { animation: none; stroke-width: .24 } }
 /* diálogos */
@@ -96,6 +97,7 @@ button:disabled { opacity: .4 }
     <button id="bDaily">Diario</button>
   </div>
   <div class="meta" id="info"></div>
+  <div class="meta" id="info2"></div>
 </div>
 
 <div class="modal" id="mEnd"><div class="card">
@@ -125,15 +127,18 @@ function blocker(a, occ, n) {
     if (x < 0 || y < 0 || x >= n || y >= n) return null;
     const o = occ[y * n + x]; if (o !== -1 && o !== a.id) return { id: o, dist: d }; d++ }
 }
+// Una giratoria puede salir si alguna de las 4 direcciones está libre (basta con girarla hasta ella).
+function canExit(a, occ, n) { return a.rot ? DIRS.some(dir => !blocker({ ...a, dir }, occ, n)) : !blocker(a, occ, n) }
+const turn = ([dx, dy]) => [-dy, dx]; // 90° en sentido horario (y hacia abajo)
 // Sacar una flecha nunca bloquea a otra, así que basta con sacar las libres hasta vaciar.
 function solvable(arrows, occ, n) {
   occ = occ.slice(); let left = arrows.slice(), moved = true;
   while (left.length && moved) { moved = false;
-    left = left.filter(a => { if (blocker(a, occ, n)) return true;
+    left = left.filter(a => { if (!canExit(a, occ, n)) return true;
       for (const [x, y] of a.cells) occ[y * n + x] = -1; moved = true; return false }) }
   return left.length === 0;
 }
-function generate(n, maxLen, seed) {
+function generate(n, maxLen, seed, rot = 0) {
   const r = rng(seed), occ = Array(n * n).fill(-1), arrows = [];
   let fails = 0;
   while (fails < 300) {
@@ -141,7 +146,7 @@ function generate(n, maxLen, seed) {
     if (!empty.length) break;
     const s = empty[Math.floor(r() * empty.length)], cells = [[s % n, Math.floor(s / n)]];
     let dir = DIRS[Math.floor(r() * 4)];
-    const len = 1 + Math.floor(r() * maxLen);
+    const isRot = rot > 0 && r() < rot, len = isRot ? 1 : 1 + Math.floor(r() * maxLen);
     for (let k = 1; k < len; k++) {
       const [cx, cy] = cells[cells.length - 1];
       const opts = DIRS.filter(d => { const x = cx + d[0], y = cy + d[1];
@@ -150,7 +155,7 @@ function generate(n, maxLen, seed) {
       dir = opts.includes(dir) && r() < .55 ? dir : opts[Math.floor(r() * opts.length)];
       cells.push([cx + dir[0], cy + dir[1]]);
     }
-    const a = { id: arrows.length, cells, dir };
+    const a = { id: arrows.length, cells, dir, rot: isRot };
     // la línea de salida no puede cruzar su propio cuerpo
     const own = Array(n * n).fill(-1); cells.forEach(([x, y]) => own[y * n + x] = 999);
     if (blocker(a, own, n)) { fails++; continue }
@@ -159,10 +164,11 @@ function generate(n, maxLen, seed) {
   }
   return { n, arrows, occ };
 }
-function levelParams(l) { return { n: Math.min(4 + Math.floor((l - 1) / 2), 11), maxLen: Math.min(2 + Math.floor(l / 3), 8) } }
+function levelParams(l) { return { n: Math.min(4 + Math.floor((l - 1) / 2), 11), maxLen: Math.min(2 + Math.floor(l / 3), 8),
+  rot: l < 4 ? 0 : Math.min(.12 + (l - 4) * .02, .3) } }
 
 // autocomprobación: los 40 primeros niveles y el diario se pueden resolver
-for (let l = 1; l <= 40; l++) { const p = levelParams(l), g = generate(p.n, p.maxLen, l * 7919);
+for (let l = 1; l <= 40; l++) { const p = levelParams(l), g = generate(p.n, p.maxLen, l * 7919, p.rot);
   console.assert(g.arrows.length > 0 && solvable(g.arrows, g.occ, g.n), 'nivel irresoluble', l) }
 
 if (typeof document !== 'undefined') {
@@ -177,8 +183,9 @@ const todayKey = () => { const d = new Date(); return d.getFullYear() * 10000 + 
 
 function start(l, isDaily = false) {
   level = l; daily = isDaily; lives = 3; hints = 3; mistakes = 0; done = false;
-  const p = daily ? { n: 10, maxLen: 7 } : levelParams(l);
-  G = generate(p.n, p.maxLen, daily ? todayKey() : l * 7919);
+  const p = daily ? { n: 10, maxLen: 7, rot: .25 } : levelParams(l);
+  G = generate(p.n, p.maxLen, daily ? todayKey() : l * 7919, p.rot);
+  $('info2').textContent = l === 4 && !daily ? 'Nuevo: las flechas con círculo giran 90° al tocarlas y salen si el camino queda libre.' : '';
   $('lvl').textContent = daily ? 'Reto diario' : 'Nivel ' + l;
   draw(); hud(); closeModals();
 }
@@ -214,7 +221,9 @@ function draw() {
   svg.innerHTML = dots;
   for (const a of G.arrows) {
     a.gone = false; const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'arrow');
-    g.innerHTML = '<polyline class="hit"/><polyline class="line"/><polygon class="head"/>';
+    const [cx, cy] = a.cells[0];
+    g.innerHTML = (a.rot ? `<circle class="ring" cx="${cx + .5}" cy="${cy + .5}" r=".42"/>` : '') + '<polyline class="hit"/><polyline class="line"/><polygon class="head"/>';
+    if (a.rot) g.classList.add('rot');
     g.addEventListener('pointerdown', e => { e.preventDefault(); tap(a) });
     a.el = g; svg.appendChild(g); render(a, 0);
   }
@@ -230,6 +239,7 @@ function animate(a, to, back, cb) {
 function tap(a) {
   if (a.gone || done || a.moving) return;
   clearHint();
+  if (a.rot) return spin(a);
   const b = blocker(a, G.occ, G.n);
   if (b) {
     a.moving = true; mistakes++; lives--; buzz([30, 40, 30]); hud();
@@ -238,6 +248,19 @@ function tap(a) {
       if (lives <= 0) end(false) });
     return;
   }
+  launch(a);
+}
+function spin(a) {
+  a.moving = true; buzz(8);
+  const [cx, cy] = a.cells[0], t0 = performance.now(), dur = reduce ? 0 : 160;
+  const step = now => { const k = dur ? Math.min(1, (now - t0) / dur) : 1;
+    a.el.setAttribute('transform', `rotate(${90 * k} ${cx + .5} ${cy + .5})`);
+    if (k < 1) return requestAnimationFrame(step);
+    a.el.removeAttribute('transform'); a.dir = turn(a.dir); render(a, 0); a.moving = false;
+    if (!blocker(a, G.occ, G.n)) launch(a) };
+  requestAnimationFrame(step);
+}
+function launch(a) {
   a.gone = true; a.moving = true; buzz(10);
   for (const [x, y] of a.cells) G.occ[y * G.n + x] = -1;
   const [hx, hy] = a.cells[a.cells.length - 1];
@@ -249,7 +272,7 @@ function tap(a) {
 function clearHint() { svg.querySelectorAll('.hint').forEach(e => e.classList.remove('hint')) }
 function hint() {
   if (!hints || done) return;
-  const free = G.arrows.find(a => !a.gone && !blocker(a, G.occ, G.n));
+  const free = G.arrows.find(a => !a.gone && canExit(a, G.occ, G.n));
   if (!free) return; clearHint(); free.el.classList.add('hint'); hints--; hud();
 }
 function end(win) {
