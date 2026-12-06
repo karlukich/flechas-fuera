@@ -105,7 +105,7 @@ button.primary { background: var(--accent); color: var(--on-accent); box-shadow:
 path.ice { fill: none; stroke-width: .06 }
 .ice.melt { animation: melt .3s forwards } @keyframes melt { to { opacity: 0; transform: scale(1.3) } }
 .rope { pointer-events: none } .rope path { fill: none; stroke: #8B5A2B; stroke-width: .11; stroke-dasharray: .2 .1; stroke-linecap: round } .rope circle { fill: #8B5A2B }
-.fog { pointer-events: none; transition: opacity .45s } .fog circle { fill: color-mix(in srgb, var(--tray) 55%, #CED4E4) }
+.fog { pointer-events: none; transition: opacity .45s } .fog circle { fill: color-mix(in srgb, var(--tray) 30%, #A9B1C7) }
 .fog.lift { opacity: 0 } .fog.wig { animation: wig .3s }
 @keyframes wig { 25%, 75% { transform: translateX(-.1px) } 50% { transform: translateX(.1px) } }
 /* diálogos */
@@ -239,6 +239,30 @@ input { font: 700 16px 'Nunito', sans-serif; color: var(--ink); background: var(
 input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
 #fNew input { flex: 1.6 }
 .sub:empty { display: none }
+.newmedal { font: 800 16px 'Baloo 2', sans-serif; color: var(--accent) } .newmedal:empty { display: none }
+.extras { overflow-y: auto; display: grid; gap: 18px; text-align: left; padding: 2px 4px 8px; overscroll-behavior: contain }
+.extras section { display: grid; gap: 10px }
+.extras h3 { margin: 0; font: 800 20px 'Baloo 2', sans-serif; display: flex; justify-content: space-between; align-items: baseline }
+.extras h3 small { font: 700 13px 'Nunito', sans-serif; color: var(--muted) }
+.streak { margin: 0; display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center }
+.streak b { grid-row: span 2; font: 800 44px/1 'Baloo 2', sans-serif; color: var(--accent) } .streak small { color: var(--muted); font-size: 13px }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px }
+.cal span { aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: var(--cell); font-size: 13px; color: var(--muted) }
+.cal span.on { background: var(--gold); color: #3B1F3F } .cal span.today { outline: 2px solid var(--accent); outline-offset: 1px }
+.medals { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px }
+.medal { display: grid; justify-items: center; text-align: center; gap: 2px; padding: 8px 4px; border-radius: 16px; background: var(--cell) }
+.medal svg { width: 34px; height: 41px } .medal b { font: 800 13px/1.15 'Baloo 2', sans-serif } .medal small { font-size: 11px; line-height: 1.25; color: var(--muted) }
+.medal.off b { color: var(--muted) }
+.skins { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px }
+.skins button { min-height: 92px; gap: 2px; font-size: 15px; line-height: 1.1 } .skins button svg { width: 60px; height: 22px; stroke-width: initial }
+.skins small { font: 700 11px 'Nunito', sans-serif; color: var(--muted) }
+.skins .cur { outline: 3px solid var(--accent); outline-offset: 2px }
+.skins button:disabled { opacity: .6 }
+.toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.toggles label { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border-radius: 16px; background: var(--btn); box-shadow: 0 4px 0 var(--btn-edge); font: 800 16px 'Baloo 2', sans-serif; cursor: pointer }
+.toggles input { width: 22px; height: 22px; min-height: 0; accent-color: var(--accent) }
+#board[data-skin="fina"] .arrow:not(.rot) :is(.line, .sh) { stroke-width: .2 } #board[data-skin="fina"] .arrow .gloss { stroke-width: .05 }
+#board[data-skin="gruesa"] .arrow:not(.rot) :is(.line, .sh) { stroke-width: .36 } #board[data-skin="gruesa"] .arrow .gloss { stroke-width: .1 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important } .confetti { display: none } }
 </style>
 </head>
@@ -262,6 +286,7 @@ input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
     <button class="primary play" id="iPlay">Jugar<small id="iPlaySub"></small></button>
     <div class="row">
       <button id="iMap"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</button>
+      <button id="iExtras"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="6"/><path d="M8.5 9.2 6 2h4l2 5 2-5h4l-2.5 7.2"/></svg>Extras</button>
       <button id="iDaily"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Reto diario</button>
     </div>
   </div>
@@ -295,6 +320,7 @@ input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
   <div class="stars" id="endStars"></div>
   <h2 id="endTitle">¡Hecho!</h2>
   <div class="sub" id="endSub"></div>
+  <div class="newmedal" id="endMedal" role="status"></div>
   <div class="row"><button id="bRetry">Repetir</button><button class="primary" id="bNext">Siguiente</button></div>
 </div></div>
 
@@ -333,6 +359,12 @@ input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
   <button id="bClose">Cerrar</button>
 </div></div>
 
+<div class="modal" id="mExtras"><div class="sheet mapsheet">
+  <h2>Extras</h2>
+  <div class="extras" id="extrasBody"></div>
+  <button id="bXClose">Cerrar</button>
+</div></div>
+
 <div class="modal" id="mStory"><div class="sheet storysheet">
   <div class="scene" id="stScene" aria-hidden="true"></div>
   <span class="pill" id="stTag" style="justify-self:center">Capítulo 1</span>
@@ -343,6 +375,7 @@ input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
 
 <script src="engine.js"></script>
 <script src="worlds.js"></script>
+<script src="extras.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id), svg = $('svg'), NS = 'http://www.w3.org/2000/svg';
@@ -356,7 +389,74 @@ const COLORS = ['#FF6B6B', '#FF9F43', '#F7B500', '#51CF66', '#22B8CF', '#4C8DFF'
 let G, level = 0, daily = false, lives, hints, mistakes, busy = 0, done, taps = 0, secs = 0, timerId = 0;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms) } catch {} };
-const todayKey = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate() };
+const todayKey = () => dayKey(new Date());
+
+// ---------- sonido: sintetizado con Web Audio, sin archivos ----------
+const SND = raw.get('sound', { fx: true, music: true });
+let ac = null;
+function audio() { // solo funciona dentro de un toque real (iPhone exige un gesto para sonar)
+  if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)() } catch { return null } }
+  if (ac.state === 'suspended') ac.resume().then(() => inGame() && !musicT && startMusic()).catch(() => {});
+  return ac;
+}
+document.addEventListener('pointerdown', audio, { capture: true });
+function tone(f, dur, { type = 'sine', vol = .12, at = 0, slide = 0 } = {}) {
+  if (!ac || ac.state !== 'running') return;
+  const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + .03);
+}
+const SFX = {
+  go: () => tone(480 + Math.random() * 240, .2, { type: 'triangle', slide: 1.9, vol: .1 }),
+  spin: () => tone(760, .06, { type: 'square', vol: .03 }),
+  crack: () => { tone(1900, .05, { type: 'square', vol: .04 }); tone(1300, .09, { type: 'square', vol: .035, at: .04 }) },
+  bump: () => tone(150, .25, { type: 'sawtooth', vol: .08, slide: .6 }),
+  fog: () => tone(320, .14, { vol: .05, slide: .8 }),
+  win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .32, { type: 'triangle', vol: .1, at: i * .11 })),
+  lose: () => [392, 330, 262].forEach((f, i) => tone(f, .38, { type: 'triangle', vol: .09, at: i * .17 })),
+  medal: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, .4, { vol: .08, at: .6 + i * .09 })),
+};
+const sfx = k => SND.fx && SFX[k]();
+// música: arpegio pentatónico con tónica y tempo propios de cada mundo (planificador con margen)
+const ROOTS = [262, 294, 220, 330, 247, 349, 277, 196, 311, 233, 262], DEG = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2], PAT = [0, 2, 4, 2, 1, 3, 5, 3, 0, 2, 4, 5, 4, 2, 1, 2];
+let musicT = 0, nextAt = 0, stepN = 0, musicW = 0;
+const inGame = () => G && !done && !$('intro').classList.contains('open');
+function startMusic() {
+  stopMusic(); if (!SND.music || !ac || ac.state !== 'running' || document.hidden) return;
+  musicW = wIdx(daily ? LAST : worldOf(level)); nextAt = ac.currentTime + .15; stepN = 0;
+  musicT = setInterval(() => { const beat = 60 / (88 + (musicW % 4) * 8) / 2, root = ROOTS[musicW];
+    while (nextAt < ac.currentTime + .4) { const i = stepN % 16, at = nextAt - ac.currentTime;
+      tone(root * DEG[PAT[(i + musicW * 3) % 16]], beat * 1.8, { vol: .028, at });
+      if (i % 8 === 0) tone(root / 2, beat * 7, { type: 'triangle', vol: .03, at });
+      nextAt += beat; stepN++ } }, 120);
+}
+function stopMusic() { clearInterval(musicT); musicT = 0 }
+document.addEventListener('visibilitychange', () => document.hidden ? stopMusic() : inGame() && startMusic());
+
+// ---------- extras: racha, medallas y aspectos (reglas en extras.js) ----------
+let ST = { out: 0, run: 0, bestRun: 0 };
+const loadStats = () => ST = { out: 0, run: 0, bestRun: 0, ...store.get('stats', {}) };
+const saveStats = () => store.set('stats', ST);
+const getDays = () => { const d = store.get('days', []), x = store.get('daily', 0); return x && !d.includes(x) ? [...d, x] : d };
+const starTotal = () => Object.values(store.get('stars', {})).reduce((a, x) => a + x, 0);
+function medalState() {
+  const max = store.get('max', 1), st = store.get('stars', {});
+  const perfect = Array.from({ length: Math.min(worldOf(max) + 1, LAST) }, (_, w) => w).some(w => Array.from({ length: WORLD_LEN }, (_, i) => st[w * WORLD_LEN + i + 1] === 3).every(Boolean));
+  return { max, stars: starTotal(), perfect, out: ST.out, bestRun: ST.bestRun, streak: bestStreak(getDays()) };
+}
+// guarda medallas y aspectos ganados (no se pierden al cambiar de modo) y devuelve lo nuevo
+function award() {
+  const have = store.get('medals', []), fresh = earned(medalState()).filter(id => !have.includes(id)), medals = [...have, ...fresh];
+  const skins = store.get('skins', []), newSkins = SKINS.filter(k => k.need && !skins.includes(k.id) && unlocked(k, starTotal(), medals));
+  store.set('medals', medals); store.set('skins', [...skins, ...newSkins.map(k => k.id)]);
+  return { medals: fresh.map(id => MEDALS.find(m => m.id === id).name), skins: newSkins.map(k => k.name) };
+}
+const skinOf = () => SKINS.find(k => k.id === store.get('skin', 'caramelo') && (!k.need || store.get('skins', []).includes(k.id))) || SKINS[0];
+function paintSkin() {
+  const k = skinOf(), shift = (daily ? todayKey() : level) % 8; $('board').dataset.skin = k.style || '';
+  if (G) for (const a of G.arrows) a.el && a.el.style.setProperty('--c', k.colors[(Math.min(a.id, a.link >= 0 ? a.link : a.id) * 3 + shift) % 8]); // las parejas comparten color
+}
 
 // 10 mundos de 30 niveles (worlds.js) y después el cielo infinito, que se repite por tramos de 30
 const LAST = WORLD_DATA.length - 1;
@@ -420,6 +520,7 @@ function start(l, isDaily = false) {
   maxLives = lives = daily ? 3 : G.spec.lives; hints = daily ? 3 : G.spec.hints; mistakes = 0; done = false; taps = 0; secs = G.seconds;
   applyTheme(w); draw(); hud();
   if (secs) timerId = setInterval(tick, 1000);
+  loadStats(); startMusic();
   if (!daily) { const seen = store.get('seen', []);
     if (!seen.includes(wIdx(w))) { store.set('seen', [...seen, wIdx(w)]); story(w, 'intro') }
     else if (k === 14 && w < LAST && !seen.includes('m' + w)) { store.set('seen', [...seen, 'm' + w]); story(w, 'mid') } }
@@ -496,10 +597,8 @@ function draw() {
     : `<rect class="cellbg" x="${x + .07}" y="${y + .07}" width=".86" height=".86" rx=".22"/>`;
   svg.innerHTML = bg;
   svg.querySelectorAll('.rock').forEach(r => rocks[r.dataset.i] = r);
-  const shift = (daily ? todayKey() : level) % COLORS.length;
   for (const a of G.arrows) {
     const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'arrow' + (a.rot ? ' rot' : '')); g.dataset.id = a.id;
-    g.style.setProperty('--c', COLORS[(Math.min(a.id, a.link >= 0 ? a.link : a.id) * 3 + shift) % COLORS.length]); // las parejas comparten color
     const [cx, cy] = a.cells[0].map(v => v + .5);
     g.innerHTML = (a.rot ? `<circle class="disksh" cx="${cx}" cy="${cy + .07}" r=".4"/><circle class="disk" cx="${cx}" cy="${cy}" r=".4"/><circle class="spinmark" cx="${cx}" cy="${cy}" r=".33"/>` : '') +
       '<polyline class="halo"/><g transform="translate(0 .08)"><polyline class="sh"/><polygon class="shh"/></g><polyline class="line"/><polygon class="head"/>' +
@@ -519,6 +618,7 @@ function draw() {
   for (const a of G.arrows) if (a.fog && !revealed(a, G)) { const f = document.createElementNS(NS, 'g'); f.setAttribute('class', 'fog');
     f.innerHTML = a.cells.map(([x, y]) => `<circle cx="${x + .5}" cy="${y + .55}" r=".56"/><circle cx="${x + .3}" cy="${y + .35}" r=".32"/><circle cx="${x + .7}" cy="${y + .38}" r=".3"/>`).join('');
     svg.appendChild(f); a.fogEl = f } else a.fogEl = null;
+  paintSkin();
   const { r } = pxScale(), cellPx = Math.min(r.width / base.w, r.height / base.h);
   $('zoom').hidden = cellPx >= 34;
 }
@@ -547,9 +647,9 @@ function tap(a) {
   clearHint();
   const r = tapAction(a, G);
   if (r.type === 'none') return;
-  if (r.type === 'fog') { buzz(6); const f = a.fogEl; if (f) { f.classList.remove('wig'); void f.getBoundingClientRect(); f.classList.add('wig') } return }
+  if (r.type === 'fog') { buzz(6); sfx('fog'); const f = a.fogEl; if (f) { f.classList.remove('wig'); void f.getBoundingClientRect(); f.classList.add('wig') } return }
   taps++;
-  if (r.type === 'crack') { buzz(14); a.el.querySelectorAll('.ice').forEach(e => { e.classList.add('melt'); setTimeout(() => e.remove(), 320) });
+  if (r.type === 'crack') { buzz(14); sfx('crack'); a.el.querySelectorAll('.ice').forEach(e => { e.classList.add('melt'); setTimeout(() => e.remove(), 320) });
     const [x, y] = a.cells[a.cells.length - 1]; burst(x + .5, y + .5, '#D0EBFF') }
   else if (r.type === 'spin') { if (r.go) removeArrow(a, G); spin(a, r.go) }
   else if (r.type === 'go') { r.ids.forEach(id => removeArrow(G.arrows[id], G)); r.ids.forEach(id => launch(G.arrows[id])) }
@@ -560,7 +660,8 @@ function tap(a) {
 }
 function liftFog() { for (const a of G.arrows) if (a.fogEl && revealed(a, G)) { const f = a.fogEl; a.fogEl = null; f.classList.add('lift'); setTimeout(() => f.remove(), 450) } }
 function bump(a, hit) {
-  a.moving = true; mistakes++; lives--; if (lives <= 0) done = true; buzz([30, 40, 30]); hud(true);
+  a.moving = true; mistakes++; lives--; if (lives <= 0) done = true; buzz([30, 40, 30]); sfx('bump'); hud(true);
+  ST.run = 0; saveStats();
   const [hx, hy] = a.cells[a.cells.length - 1], d = hit.dist + 1;
   const o = hit.id >= 0 ? G.arrows[hit.id].el : rocks[(hy + a.dir[1] * d) * G.W + hx + a.dir[0] * d];
   a.el.classList.add('bad'); o && o.classList.add('bad');
@@ -569,7 +670,7 @@ function bump(a, hit) {
     if (lives <= 0) end(false, 'lives') });
 }
 function spin(a, go) {
-  a.moving = true; busy++; buzz(8); render(a, 0); // la dirección ya giró: se dibuja la nueva y se anima desde -90°
+  a.moving = true; busy++; buzz(8); sfx('spin'); render(a, 0); // la dirección ya giró: se dibuja la nueva y se anima desde -90°
   const [cx, cy] = a.cells[0], t0 = performance.now(), dur = reduce ? 0 : 180;
   const step = now => { const k = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - (1 - k) ** 3;
     a.el.setAttribute('transform', `rotate(${90 * e - 90} ${cx + .5} ${cy + .5})`);
@@ -578,7 +679,7 @@ function spin(a, go) {
   requestAnimationFrame(step);
 }
 function launch(a) {
-  a.moving = true; buzz(10);
+  a.moving = true; buzz(10); sfx('go'); ST.out++; ST.bestRun = Math.max(ST.bestRun, ++ST.run);
   if (a.rope) { a.rope.remove(); a.rope = null }
   const [hx, hy] = a.cells[a.cells.length - 1];
   burst(hx + .5, hy + .5, a.el.style.getPropertyValue('--c'));
@@ -601,11 +702,13 @@ function confetti() {
 }
 const worldEnd = l => l % WORLD_LEN === 0 && worldOf(l) < LAST;
 function end(win, why) {
-  done = true; stopTimer();
+  done = true; stopTimer(); stopMusic(); saveStats();
   const stars = win ? Math.max(1, 3 - mistakes) : 0;
   if (win && !daily) { const best = store.get('stars', {}); best[level] = Math.max(best[level] || 0, stars); store.set('stars', best);
     store.set('max', Math.max(store.get('max', 1), level + 1)) }
-  if (win && daily) store.set('daily', todayKey());
+  if (win && daily) { store.set('daily', todayKey()); store.set('days', [...new Set([...getDays(), todayKey()])]) }
+  const got = award(), news = [...got.medals.map(n => 'Medalla: ' + n), ...got.skins.map(n => 'Flechas ' + n + ' desbloqueadas')];
+  $('endMedal').textContent = news.join(' · ');
   const wEnd = win && !daily && worldEnd(level);
   $('endTag').textContent = daily ? 'Reto diario' : 'Nivel ' + level;
   $('endTitle').textContent = wEnd ? '¡Mundo superado!' : win ? ['', '¡Superado!', '¡Muy bien!', '¡Perfecto!'][stars]
@@ -616,7 +719,7 @@ function end(win, why) {
   $('bNext').style.display = win && !daily ? '' : 'none';
   $('bRetry').className = win ? '' : 'primary'; $('bRetry').textContent = win ? 'Repetir' : 'Reintentar';
   setTimeout(() => { $('mEnd').classList.add('open'); if (win) confetti() }, win ? 250 : 400);
-  buzz(win ? [20, 60, 20] : 200);
+  buzz(win ? [20, 60, 20] : 200); sfx(win ? 'win' : 'lose'); if (news.length) sfx('medal');
 }
 function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')) }
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -692,7 +795,7 @@ function choose(name, play) {
   if (play || !$('intro').classList.contains('open')) start(store.get('max', 1)); else { closeModals(); showIntro() }
 }
 function showIntro() {
-  stopTimer();
+  stopTimer(); stopMusic();
   const l = player ? store.get('max', 1) : 1, w = worldOf(l);
   applyTheme(w);
   $('introLand').innerHTML = sceneSVG(wIdx(w));
@@ -708,6 +811,27 @@ $('iPlay').onclick = () => player ? start(store.get('max', 1)) : showPlayers();
 $('iMap').onclick = () => player ? showLevels() : showPlayers();
 $('iDaily').onclick = () => player ? start(store.get('max', 1), true) : showPlayers();
 $('iWho').onclick = showPlayers;
+const MEDAL = on => `<svg viewBox="0 0 40 48" aria-hidden="true"><path d="M11 0h7l4 15h-7zM29 0h-7l-4 15h7z" fill="${on ? '#F06595' : 'var(--btn-edge)'}"/><circle cx="20" cy="31" r="15" fill="${on ? 'var(--gold)' : 'var(--btn-edge)'}"/><path d="M20 22l2.6 5.4 5.9.7-4.4 4 1.2 5.8L20 35l-5.3 2.9 1.2-5.8-4.4-4 5.9-.7z" fill="${on ? '#fff' : 'var(--tray)'}"/></svg>`;
+function showExtras() {
+  loadStats(); award();
+  const days = getDays(), n = streak(days), best = bestStreak(days), got = store.get('medals', []), mine = store.get('skins', []), cur = skinOf().id, today = new Date();
+  const cal = Array.from({ length: 14 }, (_, i) => { const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 13 + i), on = days.includes(dayKey(d));
+    return `<span class="${on ? 'on' : ''}${i === 13 ? ' today' : ''}" aria-label="${d.getDate()}${on ? ', superado' : ''}">${d.getDate()}</span>` }).join('');
+  $('extrasBody').innerHTML =
+    `<section><h3>Reto diario</h3><p class="streak"><b>${n}</b> ${n === 1 ? 'día' : 'días'} de racha<small>Mejor racha: ${best} · A los 7 días: flechas Otoño</small></p><div class="cal">${cal}</div>
+      <button class="primary" id="xDaily">${days.includes(todayKey()) ? 'Repetir el reto de hoy' : 'Jugar el reto de hoy'}</button></section>` +
+    `<section><h3>Medallas <small>${got.length} de ${MEDALS.length}</small></h3><div class="medals">${MEDALS.map(m => `<div class="medal${got.includes(m.id) ? '' : ' off'}">${MEDAL(got.includes(m.id))}<b>${m.name}</b><small>${m.desc}</small></div>`).join('')}</div></section>` +
+    `<section><h3>Flechas</h3><div class="skins">${SKINS.map(k => { const ok = !k.need || mine.includes(k.id);
+      return `<button class="skin${k.id === cur ? ' cur' : ''}" data-skin="${k.id}" ${ok ? '' : 'disabled'} aria-pressed="${k.id === cur}"><svg viewBox="0 0 60 22" aria-hidden="true">${[0, 1, 2, 3].map(i => `<path d="M${3 + i * 14} 18 V6 l-3 3 M${3 + i * 14} 6 l3 3" stroke="${k.colors[i * 2]}" stroke-width="${k.style === 'fina' ? 2.4 : k.style === 'gruesa' ? 4.2 : 3.2}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</svg>${k.name}<small>${ok ? (k.id === cur ? 'En uso' : 'Usar') : needText(k)}</small></button>` }).join('')}</div></section>` +
+    `<section><h3>Sonido</h3><div class="toggles"><label><input type="checkbox" id="xFx" ${SND.fx ? 'checked' : ''}>Efectos</label><label><input type="checkbox" id="xMusic" ${SND.music ? 'checked' : ''}>Música</label></div></section>`;
+  $('xDaily').onclick = () => start(store.get('max', 1), true);
+  $('extrasBody').querySelectorAll('[data-skin]').forEach(b => b.onclick = () => { store.set('skin', b.dataset.skin); paintSkin(); showExtras() });
+  $('xFx').onchange = e => { SND.fx = e.target.checked; raw.set('sound', SND); sfx('go') };
+  $('xMusic').onchange = e => { SND.music = e.target.checked; raw.set('sound', SND) };
+  $('mExtras').classList.add('open');
+}
+$('iExtras').onclick = () => player ? showExtras() : showPlayers();
+$('bXClose').onclick = () => { closeModals(); if (!$('intro').classList.contains('open')) startMusic() };
 $('home').onclick = showIntro;
 $('home').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showIntro() } };
 $('fNew').addEventListener('submit', e => {

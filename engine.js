@@ -109,9 +109,11 @@ function build(p, r) {
   for (const a of plain) if (r() < (p.ice || 0)) a.ice = 1;
   for (const a of arrows) if (r() < (p.fog || 0)) a.fog = true;
   const nLinks = Math.round(plain.length * (p.link || 0) / 2);
-  for (let k = 0, tries = 0; k < nLinks && tries < nLinks * 6; tries++) {
+  const mid = a => a.cells[a.cells.length >> 1];
+  for (let k = 0, tries = 0; k < nLinks && tries < nLinks * 30; tries++) {
     const a = plain[Math.floor(r() * plain.length)], b = plain[Math.floor(r() * plain.length)];
     if (a === b || a.link >= 0 || b.link >= 0) continue;
+    const [ax, ay] = mid(a), [bx, by] = mid(b); if (Math.abs(ax - bx) + Math.abs(ay - by) > 5) continue; // cuerdas cortas, fáciles de seguir
     a.link = b.id; b.link = a.id;
     if (analyse(st).ok) k++; else { a.link = b.link = -1 }
   }
