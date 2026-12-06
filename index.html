@@ -261,10 +261,10 @@ input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
   <div class="players" id="playerList"></div>
   <form id="fNew" autocomplete="off" style="display:grid;gap:12px">
     <fieldset class="seg">
-      <legend>Jugador nuevo: ¿por dónde empieza?</legend>
-      <label><input type="radio" name="start" value="1" checked>Primera vez<small>Nivel 1</small></label>
-      <label><input type="radio" name="start" value="9">Ya sé jugar<small>Nivel 9</small></label>
-      <label><input type="radio" name="start" value="17">Quiero reto<small>Nivel 17</small></label>
+      <legend>Jugador nuevo: ¿en qué modo juega la historia?</legend>
+      <label><input type="radio" name="mode" value="facil" checked>Fácil<small>5 vidas</small></label>
+      <label><input type="radio" name="mode" value="medio">Medio<small>3 vidas</small></label>
+      <label><input type="radio" name="mode" value="dificil">Difícil<small>Tableros grandes</small></label>
     </fieldset>
     <div class="row">
       <input id="newName" maxlength="16" placeholder="Nombre" aria-label="Nombre del jugador nuevo">
@@ -344,7 +344,7 @@ function levelParams(l) { return { n: Math.min(4 + Math.floor((l - 1) / 2), 9), 
   rot: l < 4 ? 0 : Math.min(.12 + (l - 4) * .02, .3) } }
 
 // autocomprobación: los 40 primeros niveles y el diario se pueden resolver
-for (let l = 1; l <= 40; l++) { const p = levelParams(l), g = generate(p.n, p.maxLen, l * 7919, p.rot);
+for (let l = 1; l <= 56; l++) { const p = levelParams(l), g = generate(p.n, p.maxLen, l * 7919, p.rot);
   console.assert(g.arrows.length > 0 && solvable(g.arrows, g.occ, g.n), 'nivel irresoluble', l) }
 
 
@@ -453,13 +453,19 @@ function travel(from, to) {
   requestAnimationFrame(step);
 }
 
+// el modo desplaza la dificultad de toda la historia y cambia vidas y pistas
+const MODES = { facil: { name: 'Fácil', off: 0, lives: 5, hints: 5 }, medio: { name: 'Medio', off: 8, lives: 3, hints: 3 }, dificil: { name: 'Difícil', off: 16, lives: 3, hints: 2 } };
+const modeOf = name => MODES[raw.get(`p.${name}.mode`, 'facil')] || MODES.facil;
+let maxLives = 3;
 function start(l, isDaily = false) {
-  level = l; daily = isDaily; lives = 3; hints = 3; mistakes = 0; done = false;
-  const p = daily ? { n: 9, maxLen: 8, rot: .25 } : levelParams(l);
-  G = generate(p.n, p.maxLen, daily ? todayKey() : l * 7919, p.rot);
+  const M = modeOf(player), e = l + M.off;
+  level = l; daily = isDaily; maxLives = lives = daily ? 3 : M.lives; hints = daily ? 3 : M.hints; mistakes = 0; done = false;
+  const p = daily ? { n: 9, maxLen: 8, rot: .25 } : levelParams(e);
+  G = generate(p.n, p.maxLen, daily ? todayKey() : e * 7919, p.rot);
+  const rotNew = !daily && p.rot > 0 && (l === 1 || !levelParams(e - 1).rot);
   $('tip').textContent = daily ? (store.get('daily', 0) === todayKey() ? 'Reto de hoy ya superado. ¡Puedes repetirlo!' : 'Reto diario: un tablero nuevo cada día.')
-    : l === 1 ? 'Toca una flecha: sale volando si nada le tapa el camino.'
-    : l === 4 ? 'Nuevo: las flechas redondas giran al tocarlas y salen cuando el camino queda libre.' : '';
+    : (l === 1 ? 'Toca una flecha: sale volando si nada le tapa el camino. ' : '') +
+      (rotNew ? 'Las flechas redondas giran al tocarlas y salen cuando el camino queda libre.' : '');
   $('lvl').textContent = daily ? 'Reto diario' : 'Nivel ' + l;
   applyTheme(daily ? CHAPTERS.length - 1 : chapterOf(l));
   draw(); hud(); closeModals(); $('intro').classList.remove('open');
@@ -468,7 +474,7 @@ function start(l, isDaily = false) {
 }
 function hud(lost) {
   $('lives').setAttribute('aria-label', `${lives} ${lives === 1 ? 'vida' : 'vidas'}`);
-  $('lives').innerHTML = [0, 1, 2].map(i => `<svg class="${i < lives ? '' : 'off'}${lost && i === lives ? ' lost' : ''}"><use href="#heart"/></svg>`).join('');
+  $('lives').innerHTML = Array.from({ length: maxLives }, (_, i) => i).map(i => `<svg class="${i < lives ? '' : 'off'}${lost && i === lives ? ' lost' : ''}"><use href="#heart"/></svg>`).join('');
   $('hints').textContent = hints; $('bHint').disabled = !hints;
   const left = G.arrows.filter(a => !a.gone).length, total = G.arrows.length;
   $('prog').style.width = (100 * (total - left) / total) + '%'; $('count').textContent = left;
@@ -628,7 +634,7 @@ function showPlayers() {
   $('playerList').replaceChildren(...list.map(name => {
     const b = document.createElement('button'), av = document.createElement('span'), t = document.createElement('span'), sm = document.createElement('small');
     const stars = Object.values(raw.get(`p.${name}.stars`, {})).reduce((a, x) => a + x, 0);
-    av.className = 'av'; avatar(av, name); t.textContent = name; sm.textContent = `Nivel ${raw.get(`p.${name}.max`, 1)} · ${stars} ★`;
+    av.className = 'av'; avatar(av, name); t.textContent = name; sm.textContent = `${modeOf(name).name} · Nivel ${raw.get(`p.${name}.max`, 1)} · ${stars} ★`;
     t.appendChild(sm); b.append(av, t); if (name === player) b.className = 'cur';
     b.onclick = () => choose(name); return b }));
   $('pErr').textContent = ''; $('bPClose').style.display = player ? '' : 'none';
@@ -648,7 +654,7 @@ function showIntro() {
   $('introSky').innerHTML = (reduce ? '' : range(4, i => { const c = COLORS[(i * 3) % COLORS.length];
     return `<svg class="fly" viewBox="0 0 60 20" style="top:${[9, 17, 60, 67][i]}%;animation-duration:${5 + (i * 1.7) % 4}s;animation-delay:-${i * 1.3}s;opacity:.85"><path d="M6 10 H42" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M38 1 L57 10 L38 19Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/></svg>` })) +
     `<svg style="position:absolute;left:0;top:${innerHeight > 600 ? 62 : 70}%;width:100%;height:70px;overflow:visible" viewBox="0 0 100 70" preserveAspectRatio="xMinYMid meet"><g transform="translate(0 35)">${GUST()}</g></svg>`;
-  $('iPlaySub').textContent = player ? `Nivel ${l} · ${CHAPTERS[ch].name}` : 'Crea tu jugador para empezar';
+  $('iPlaySub').textContent = player ? `${modeOf(player).name} · Nivel ${l} · ${CHAPTERS[ch].name}` : 'Crea tu jugador para empezar';
   if (!player) { $('iWhoName').textContent = '¿Quién juega?'; $('iWhoAv').textContent = '?' }
   closeModals(); $('intro').classList.add('open');
 }
@@ -665,8 +671,7 @@ $('fNew').addEventListener('submit', e => {
   if (list.some(n => n.toLowerCase() === name.toLowerCase())) return $('pErr').textContent = 'Ese nombre ya existe.';
   // el progreso de antes de haber perfiles pasa al primer jugador
   if (!list.length) for (const k of ['max', 'stars', 'daily']) { const v = raw.get(k, null); if (v !== null) { raw.set(`p.${name}.${k}`, v); raw.del(k) } }
-  const first = +new FormData($('fNew')).get('start') || 1;
-  raw.set(`p.${name}.max`, Math.max(raw.get(`p.${name}.max`, 1), first));
+  raw.set(`p.${name}.mode`, new FormData($('fNew')).get('mode') || 'facil');
   raw.set('profiles', [...list, name]); $('newName').value = ''; choose(name, true);
 });
 $('bWho').onclick = showPlayers;
