@@ -3,111 +3,147 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFE3D3">
 <title>Flechas Fuera</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap">
 <style>
-/* VOICE: tablero de juego, directo y deportivo (estilo Gregario de Carlos)
-   IDEA: un tablero de cartón con flechas de tinta que hay que sacar en orden
-   PICTURE: el propio tablero, arriba y grande
-   COLOUR and TYPE: crema + tinta + un acento naranja; Barlow Condensed cursiva
-   LAYOUT: una columna, cabecera fina, tablero, botones grandes abajo */
+/* VOICE: juguete de plastilina, alegre y suave
+   IDEA: una bandeja de caramelos; cada flecha es una gominola con volumen
+   PICTURE: el tablero ocupa casi toda la pantalla
+   COLOUR and TYPE: degradado melocotón→lila, flechas de colores caramelo; Baloo 2 + Nunito
+   LAYOUT: cabecera, barra de progreso, tablero cuadrado, 4 botones gordos abajo */
 :root {
-  --bg: #F3F0E8; --card: #FFFDF8; --ink: #14110F; --muted: #6B645C; --border: #14110F;
-  --accent: #FF5A1F; --accent-soft: #FDE3D6; --on-accent: #FFFFFF;
-  --good: #1F8A4C; --bad: #D62828; --warn: #F08C00;
-  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --body: 'Barlow', Arial, sans-serif;
-  --mono: 'JetBrains Mono', Consolas, monospace;
+  --bg1: #FFE3D3; --bg2: #F5D4F1; --tray: #FFF8F2; --cell: #F7E6DC; --ink: #3B1F3F; --muted: #8C6F8E;
+  --btn: #FFFFFF; --btn-edge: #E9C9DA; --accent: #FF5C8A; --accent-edge: #D63D6B; --on-accent: #FFFFFF;
+  --gold: #FFB020; --bad: #E03131; --shadow: rgba(120, 50, 90, .18);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #15120F; --card: #1E1A16; --ink: #F3EEE5; --muted: #A89F94; --border: #E9E2D6;
-  --accent: #FF6B35; --accent-soft: #3A2116; --on-accent: #15120F;
-  --good: #4CC07A; --bad: #F05A5A; --warn: #FFA94D; color-scheme: dark } }
+  --bg1: #1E1433; --bg2: #2E1A3E; --tray: #2A2042; --cell: #35294F; --ink: #FFF1F7; --muted: #B9A3C6;
+  --btn: #3A2C57; --btn-edge: #241A3A; --accent: #FF6F98; --accent-edge: #B93B63; --on-accent: #FFFFFF;
+  --gold: #FFC34D; --bad: #FF6B6B; --shadow: rgba(0, 0, 0, .45); color-scheme: dark } }
 :root[data-theme="dark"] {
-  --bg: #15120F; --card: #1E1A16; --ink: #F3EEE5; --muted: #A89F94; --border: #E9E2D6;
-  --accent: #FF6B35; --accent-soft: #3A2116; --on-accent: #15120F;
-  --good: #4CC07A; --bad: #F05A5A; --warn: #FFA94D; color-scheme: dark }
+  --bg1: #1E1433; --bg2: #2E1A3E; --tray: #2A2042; --cell: #35294F; --ink: #FFF1F7; --muted: #B9A3C6;
+  --btn: #3A2C57; --btn-edge: #241A3A; --accent: #FF6F98; --accent-edge: #B93B63; --on-accent: #FFFFFF;
+  --gold: #FFC34D; --bad: #FF6B6B; --shadow: rgba(0, 0, 0, .45); color-scheme: dark }
 * { box-sizing: border-box; min-width: 0 }
 html, body { height: 100% }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.4 var(--body);
-  overflow-x: clip; -webkit-tap-highlight-color: transparent; user-select: none;
-  padding: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom)) }
-.app { display: flex; flex-direction: column; gap: 12px; height: 100%; max-width: 640px; margin: 0 auto }
-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap }
-h1 { font: italic 800 clamp(28px, 7vw, 40px)/1 var(--display); text-transform: uppercase; margin: 0 }
-.tag { display: inline-block; background: var(--accent); color: var(--on-accent); font: 700 14px var(--display);
-  letter-spacing: .04em; text-transform: uppercase; padding: 4px 8px; border-radius: 4px }
-.stats { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
-.lives { font: italic 800 26px var(--display); letter-spacing: 2px }
-.lives .off { opacity: .2 }
-.meta { font: 12px var(--mono); color: var(--muted) }
-.card { background: var(--card); border: 2px solid var(--border); border-radius: 12px }
-.board { flex: 1; display: grid; place-items: center; padding: 10px; min-height: 260px }
-.board svg { width: 100%; height: 100%; max-height: 72vh; touch-action: manipulation; display: block }
-.bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px }
-button { font: 700 16px var(--display); letter-spacing: .04em; text-transform: uppercase; min-height: 48px;
-  background: var(--card); color: var(--ink); border: 2px solid var(--border); border-radius: 10px; cursor: pointer }
-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
-button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent) }
-button:disabled { opacity: .4 }
-.chip { color: var(--accent); background: var(--accent-soft); font: 600 12px var(--body); padding: 2px 8px; border-radius: 4px }
+body { margin: 0; color: var(--ink); font: 700 16px/1.4 'Nunito', system-ui, sans-serif; overflow: hidden;
+  background: linear-gradient(160deg, var(--bg1), var(--bg2)) fixed; -webkit-tap-highlight-color: transparent; user-select: none;
+  padding: max(12px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom)) }
+.app { display: flex; flex-direction: column; gap: 12px; height: 100%; max-width: 560px; margin: 0 auto }
+header { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h1 { font: 800 clamp(26px, 7.5vw, 36px)/1 'Baloo 2', sans-serif; margin: 0; letter-spacing: -.01em;
+  background: linear-gradient(90deg, #FF5C8A, #FF9F43 50%, #845EF7); -webkit-background-clip: text; background-clip: text; color: transparent }
+.pill { font: 800 15px 'Baloo 2', sans-serif; background: var(--btn); border-radius: 999px; padding: 5px 14px;
+  box-shadow: 0 3px 0 var(--btn-edge), 0 6px 14px var(--shadow); white-space: nowrap }
+.status { display: flex; align-items: center; gap: 12px }
+.hearts { display: flex; gap: 4px }
+.hearts svg { width: 26px; height: 26px; transition: transform .3s, opacity .3s }
+.hearts .off { opacity: .22; transform: scale(.8) }
+.hearts .lost { animation: lose .5s }
+@keyframes lose { 40% { transform: scale(1.4) rotate(-12deg) } }
+.progress { flex: 1; height: 12px; background: var(--cell); border-radius: 999px; overflow: hidden; box-shadow: inset 0 2px 3px var(--shadow) }
+.progress i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #51CF66, #22B8CF); transition: width .35s ease-out }
+.count { font: 800 14px 'Baloo 2', sans-serif; color: var(--muted); min-width: 3ch; text-align: right }
+.stage { flex: 1; display: grid; place-items: center; min-height: 0; container-type: size }
+.board { width: calc(min(100cqw, 100cqh) - 12px); height: calc(min(100cqw, 100cqh) - 12px); margin-bottom: 10px; background: var(--tray); border-radius: 28px; padding: 8px;
+  box-shadow: 0 10px 0 var(--btn-edge), 0 18px 36px var(--shadow), inset 0 2px 0 rgba(255,255,255,.6) }
+.board.shake { animation: shake .32s }
+@keyframes shake { 20%, 60% { transform: translateX(-6px) } 40%, 80% { transform: translateX(6px) } }
+.board svg { width: 100%; height: 100%; display: block; touch-action: manipulation; overflow: visible }
+.tip { background: var(--btn); border-radius: 16px; padding: 8px 12px; font-size: 14px; text-align: center; box-shadow: 0 3px 0 var(--btn-edge) }
+.tip:empty { display: none }
+.bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px }
+button { font: 800 14px 'Baloo 2', sans-serif; color: var(--ink); background: var(--btn); border: 0; border-radius: 18px; min-height: 60px;
+  display: grid; place-items: center; gap: 0; padding: 6px 4px; cursor: pointer; position: relative;
+  box-shadow: 0 5px 0 var(--btn-edge), 0 8px 16px var(--shadow); transition: transform .12s, box-shadow .12s }
+button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--btn-edge), 0 3px 8px var(--shadow) }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+button:disabled { opacity: .45 }
+button svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round }
+button.primary { background: var(--accent); color: var(--on-accent); box-shadow: 0 5px 0 var(--accent-edge), 0 8px 16px var(--shadow) }
+.badge { position: absolute; top: -6px; right: -4px; background: var(--gold); color: #3B1F3F; font: 800 13px 'Baloo 2', sans-serif;
+  min-width: 24px; height: 24px; border-radius: 999px; display: grid; place-items: center; box-shadow: 0 2px 0 rgba(0,0,0,.15) }
 /* tablero */
-.dot { fill: var(--muted); opacity: .35 }
+.cellbg { fill: var(--cell) }
 .arrow { cursor: pointer }
-.arrow .line { fill: none; stroke: var(--ink); stroke-width: .16; stroke-linecap: round; stroke-linejoin: round }
-.arrow .head { fill: var(--ink) }
-.arrow .hit { fill: none; stroke: transparent; stroke-width: .9; stroke-linecap: round; stroke-linejoin: round }
-.arrow.bad .line { stroke: var(--bad) } .arrow.bad .head { fill: var(--bad) }
-.arrow.hint .line { stroke: var(--accent); animation: pulse .6s ease-in-out infinite alternate }
-.arrow.hint .head { fill: var(--accent) }
-.arrow .ring { fill: var(--accent-soft); stroke: var(--accent); stroke-width: .05; stroke-dasharray: .12 .08 }
-@keyframes pulse { to { stroke-width: .26 } }
-@media (prefers-reduced-motion: reduce) { .arrow.hint .line { animation: none; stroke-width: .24 } }
+.arrow .line, .arrow .sh { fill: none; stroke-width: .28; stroke-linecap: round; stroke-linejoin: round }
+.arrow .line { stroke: var(--c) } .arrow .head { fill: var(--c); stroke: var(--c); stroke-width: .06; stroke-linejoin: round }
+.arrow .sh { stroke: color-mix(in srgb, var(--c) 55%, #2A0A2A) } .arrow .shh { fill: color-mix(in srgb, var(--c) 55%, #2A0A2A) }
+.arrow .gloss { fill: none; stroke: rgba(255,255,255,.45); stroke-width: .07; stroke-linecap: round; stroke-linejoin: round }
+.arrow .hit { fill: none; stroke: transparent; stroke-width: .95; stroke-linecap: round; stroke-linejoin: round }
+.arrow .halo { fill: none; stroke: var(--c); stroke-width: .75; stroke-linecap: round; stroke-linejoin: round; opacity: 0 }
+.arrow.hint .halo { animation: halo .7s ease-in-out infinite alternate }
+@keyframes halo { from { opacity: .15 } to { opacity: .5 } }
+.arrow.bad .line, .arrow.bad .head { stroke: var(--bad); fill: var(--bad) } .arrow.bad .line { fill: none }
+.rot .disk { fill: var(--c) } .rot .disksh { fill: color-mix(in srgb, var(--c) 55%, #2A0A2A) }
+.rot .line { stroke: #fff; stroke-width: .16 } .rot .head { fill: #fff; stroke: #fff } .rot .sh, .rot .shh, .rot .gloss { display: none }
+.rot .spinmark { fill: none; stroke: rgba(255,255,255,.7); stroke-width: .045; stroke-dasharray: .1 .09 }
+.rot.bad .disk { fill: var(--bad) }
+.spark { pointer-events: none }
 /* diálogos */
-.modal { position: fixed; inset: 0; display: none; place-items: center; background: color-mix(in srgb, var(--bg) 70%, transparent); padding: 16px; z-index: 5 }
+.modal { position: fixed; inset: 0; display: none; place-items: center; padding: 20px; z-index: 5;
+  background: color-mix(in srgb, var(--bg2) 75%, transparent); backdrop-filter: blur(4px) }
 .modal.open { display: grid }
-.modal .card { padding: 20px; width: min(420px, 100%); display: grid; gap: 14px; text-align: center }
-.modal h2 { font: italic 800 34px/1 var(--display); text-transform: uppercase; margin: 0 }
-.stars { font-size: 40px; letter-spacing: 6px; color: var(--accent) }
-.stars .off { color: var(--muted); opacity: .3 }
-.levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; max-height: 50vh; overflow-y: auto; padding: 2px }
-.levels button { font-size: 18px; padding: 2px; line-height: 1.1 }
-.levels small { display: block; font: 11px var(--body); color: var(--accent) }
-.row { display: flex; gap: 8px } .row > * { flex: 1 }
+.sheet { background: var(--tray); border-radius: 28px; padding: 24px 20px 20px; width: min(400px, 100%); display: grid; gap: 16px; text-align: center;
+  box-shadow: 0 10px 0 var(--btn-edge), 0 24px 48px var(--shadow); animation: pop .35s cubic-bezier(.2, 1.6, .4, 1) }
+@keyframes pop { from { transform: scale(.7); opacity: 0 } }
+.sheet h2 { font: 800 38px/1 'Baloo 2', sans-serif; margin: 0 }
+.sheet .sub { color: var(--muted); font-size: 15px }
+.stars { display: flex; justify-content: center; gap: 8px }
+.stars svg { width: 64px; height: 64px; opacity: 0; transform: scale(.3) rotate(-30deg); animation: star .45s cubic-bezier(.2, 1.8, .4, 1) forwards }
+.stars svg:nth-child(2) { width: 78px; height: 78px; margin-top: -10px; animation-delay: .15s }
+.stars svg:nth-child(3) { animation-delay: .3s }
+@keyframes star { to { opacity: 1; transform: none } }
+.row { display: flex; gap: 10px } .row > * { flex: 1 }
+.row button { min-height: 54px; font-size: 18px }
+.levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 10px; max-height: 52vh; overflow-y: auto; padding: 4px 4px 10px }
+.levels button { min-height: 62px; font-size: 20px; line-height: 1 }
+.levels small { display: block; font-size: 12px; color: var(--gold); letter-spacing: 1px; min-height: 14px }
+.levels .cur { background: var(--accent); color: var(--on-accent); box-shadow: 0 5px 0 var(--accent-edge) }
+.confetti { position: fixed; top: -12px; width: 10px; height: 14px; border-radius: 3px; z-index: 6; pointer-events: none; animation: fall linear forwards }
+@keyframes fall { to { transform: translate(var(--dx), 110vh) rotate(var(--r)) } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important } .confetti { display: none } }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.7 4.5c2.2 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.1-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.3C19.5 16.4 12 21 12 21z" fill="#FF5C8A"/><path d="M6.5 7.2c-1.2.2-2 1.2-2 2.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".7"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z" fill="var(--gold)" stroke="color-mix(in srgb, var(--gold) 70%, #6b3a00)" stroke-width="1.2" stroke-linejoin="round"/></symbol>
+    <symbol id="star0" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z" fill="var(--cell)" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
 <div class="app">
   <header>
-    <div>
-      <h1>Flechas fuera</h1>
-      <span class="meta" id="sub">Saca todas las flechas del tablero</span>
-    </div>
-    <div class="stats">
-      <span class="tag" id="lvl">Nivel 1</span>
-      <span class="lives" id="lives" aria-label="Vidas"></span>
-    </div>
+    <h1>Flechas Fuera</h1>
+    <span class="pill" id="lvl">Nivel 1</span>
   </header>
-  <div class="card board"><svg id="svg" role="img" aria-label="Tablero"></svg></div>
-  <div class="bar">
-    <button id="bHint">Pista <span class="chip" id="hints">3</span></button>
-    <button id="bRestart">Reiniciar</button>
-    <button id="bLevels">Niveles</button>
-    <button id="bDaily">Diario</button>
+  <div class="status">
+    <div class="hearts" id="lives" aria-label="Vidas"></div>
+    <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+    <span class="count" id="count"></span>
   </div>
-  <div class="meta" id="info"></div>
-  <div class="meta" id="info2"></div>
+  <div class="tip" id="tip"></div>
+  <div class="stage"><div class="board" id="board"><svg id="svg" role="img" aria-label="Tablero"></svg></div></div>
+  <nav class="bar">
+    <button id="bHint" aria-label="Pista"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Pista<span class="badge" id="hints">3</span></button>
+    <button id="bRestart" aria-label="Reiniciar"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reiniciar</button>
+    <button id="bLevels" aria-label="Niveles"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Niveles</button>
+    <button id="bDaily" aria-label="Reto diario"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M12 13.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3z"/></svg>Diario</button>
+  </nav>
 </div>
 
-<div class="modal" id="mEnd"><div class="card">
-  <span class="tag" id="endTag" style="justify-self:center">Nivel 1</span>
-  <h2 id="endTitle">¡Hecho!</h2>
+<div class="modal" id="mEnd"><div class="sheet">
+  <span class="pill" id="endTag" style="justify-self:center">Nivel 1</span>
   <div class="stars" id="endStars"></div>
+  <h2 id="endTitle">¡Hecho!</h2>
+  <div class="sub" id="endSub"></div>
   <div class="row"><button id="bRetry">Repetir</button><button class="primary" id="bNext">Siguiente</button></div>
 </div></div>
 
-<div class="modal" id="mLevels"><div class="card">
+<div class="modal" id="mLevels"><div class="sheet">
   <h2>Niveles</h2>
   <div class="levels" id="levelList"></div>
   <button id="bClose">Cerrar</button>
@@ -171,11 +207,13 @@ function levelParams(l) { return { n: Math.min(4 + Math.floor((l - 1) / 2), 11),
 for (let l = 1; l <= 40; l++) { const p = levelParams(l), g = generate(p.n, p.maxLen, l * 7919, p.rot);
   console.assert(g.arrows.length > 0 && solvable(g.arrows, g.occ, g.n), 'nivel irresoluble', l) }
 
+
 if (typeof document !== 'undefined') {
 // ---------- juego ----------
 const $ = id => document.getElementById(id), svg = $('svg'), NS = 'http://www.w3.org/2000/svg';
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('flechas.' + k)) ?? d } catch { return d } },
                 set(k, v) { try { localStorage.setItem('flechas.' + k, JSON.stringify(v)) } catch {} } };
+const COLORS = ['#FF6B6B', '#FF9F43', '#F7B500', '#51CF66', '#22B8CF', '#4C8DFF', '#845EF7', '#F06595'];
 let G, level, daily = false, lives, hints, mistakes, busy = 0, done;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms) } catch {} };
@@ -185,15 +223,17 @@ function start(l, isDaily = false) {
   level = l; daily = isDaily; lives = 3; hints = 3; mistakes = 0; done = false;
   const p = daily ? { n: 10, maxLen: 7, rot: .25 } : levelParams(l);
   G = generate(p.n, p.maxLen, daily ? todayKey() : l * 7919, p.rot);
-  $('info2').textContent = l === 4 && !daily ? 'Nuevo: las flechas con círculo giran 90° al tocarlas y salen si el camino queda libre.' : '';
+  $('tip').textContent = daily ? (store.get('daily', 0) === todayKey() ? 'Reto de hoy ya superado. ¡Puedes repetirlo!' : 'Reto diario: un tablero nuevo cada día.')
+    : l === 1 ? 'Toca una flecha: sale volando si nada le tapa el camino.'
+    : l === 4 ? 'Nuevo: las flechas redondas giran al tocarlas y salen cuando el camino queda libre.' : '';
   $('lvl').textContent = daily ? 'Reto diario' : 'Nivel ' + l;
   draw(); hud(); closeModals();
 }
-function hud() {
-  $('lives').innerHTML = [0, 1, 2].map(i => `<span class="${i < lives ? '' : 'off'}">♥</span>`).join('');
+function hud(lost) {
+  $('lives').innerHTML = [0, 1, 2].map(i => `<svg class="${i < lives ? '' : 'off'}${lost && i === lives ? ' lost' : ''}"><use href="#heart"/></svg>`).join('');
   $('hints').textContent = hints; $('bHint').disabled = !hints;
-  const left = G.arrows.filter(a => !a.gone).length;
-  $('info').textContent = `${left} flechas · ${G.n}×${G.n} · fallos: ${mistakes}`;
+  const left = G.arrows.filter(a => !a.gone).length, total = G.arrows.length;
+  $('prog').style.width = (100 * (total - left) / total) + '%'; $('count').textContent = left;
 }
 // punto a distancia s a lo largo del cuerpo + línea de salida
 function pathPoint(a, s) {
@@ -208,24 +248,31 @@ function shape(a, t) {
   const h = pathPoint(a, L + t); pts.push(h);
   const [dx, dy] = L + t > L - 1e-6 ? a.dir : [pts[pts.length - 1][0] - pts[pts.length - 2][0], pts[pts.length - 1][1] - pts[pts.length - 2][1]];
   const m = Math.hypot(dx, dy) || 1, ux = dx / m, uy = dy / m;
-  const tip = [h[0] + ux * .34, h[1] + uy * .34], b = [h[0] - ux * .04, h[1] - uy * .04];
-  const head = `${tip} ${b[0] - uy * .24},${b[1] + ux * .24} ${b[0] + uy * .24},${b[1] - ux * .24}`;
-  if (a.cells.length === 1) pts[0] = [h[0] - ux * .3, h[1] - uy * .3];
+  const z = a.rot ? .7 : 1, tip = [h[0] + ux * .36 * z, h[1] + uy * .36 * z], b = [h[0] - ux * .06 * z, h[1] - uy * .06 * z], w = .3 * z;
+  const head = `${tip} ${b[0] - uy * w},${b[1] + ux * w} ${b[0] + uy * w},${b[1] - ux * w}`;
+  if (a.cells.length === 1) pts[0] = [h[0] - ux * .3 * z, h[1] - uy * .3 * z];
   return { line: pts.map(p => p.join(',')).join(' '), head };
 }
-function render(a, t) { const s = shape(a, t); a.el.querySelector('.line').setAttribute('points', s.line);
-  a.el.querySelector('.hit').setAttribute('points', s.line); a.el.querySelector('.head').setAttribute('points', s.head) }
+function render(a, t) {
+  const s = shape(a, t);
+  for (const e of a.lines) e.setAttribute('points', s.line);
+  for (const e of a.heads) e.setAttribute('points', s.head);
+}
 function draw() {
-  const n = G.n; svg.setAttribute('viewBox', `-0.15 -0.15 ${n + .3} ${n + .3}`);
-  let dots = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) dots += `<circle class="dot" cx="${x + .5}" cy="${y + .5}" r=".05"/>`;
-  svg.innerHTML = dots;
+  const n = G.n; svg.setAttribute('viewBox', `0 0 ${n} ${n}`);
+  let bg = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) bg += `<rect class="cellbg" x="${x + .07}" y="${y + .07}" width=".86" height=".86" rx=".22"/>`;
+  svg.innerHTML = bg;
+  const shift = (daily ? todayKey() : level) % COLORS.length;
   for (const a of G.arrows) {
-    a.gone = false; const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'arrow');
-    const [cx, cy] = a.cells[0];
-    g.innerHTML = (a.rot ? `<circle class="ring" cx="${cx + .5}" cy="${cy + .5}" r=".42"/>` : '') + '<polyline class="hit"/><polyline class="line"/><polygon class="head"/>';
-    if (a.rot) g.classList.add('rot');
+    a.gone = false; const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'arrow' + (a.rot ? ' rot' : ''));
+    g.style.setProperty('--c', COLORS[(a.id * 3 + shift) % COLORS.length]);
+    const [cx, cy] = a.cells[0].map(v => v + .5);
+    g.innerHTML = (a.rot ? `<circle class="disksh" cx="${cx}" cy="${cy + .07}" r=".4"/><circle class="disk" cx="${cx}" cy="${cy}" r=".4"/><circle class="spinmark" cx="${cx}" cy="${cy}" r=".33"/>` : '') +
+      '<polyline class="halo"/><g transform="translate(0 .08)"><polyline class="sh"/><polygon class="shh"/></g><polyline class="line"/><polygon class="head"/>' +
+      '<g transform="translate(-.035 -.045)"><polyline class="gloss"/></g><polyline class="hit"/>';
     g.addEventListener('pointerdown', e => { e.preventDefault(); tap(a) });
-    a.el = g; svg.appendChild(g); render(a, 0);
+    a.el = g; a.lines = g.querySelectorAll('polyline'); a.heads = g.querySelectorAll('polygon');
+    svg.appendChild(g); render(a, 0);
   }
 }
 function animate(a, to, back, cb) {
@@ -236,14 +283,26 @@ function animate(a, to, back, cb) {
     render(a, t); k < 1 ? requestAnimationFrame(step) : cb() };
   requestAnimationFrame(step);
 }
+// chispas de colores donde estaba la punta
+function burst(x, y, color) {
+  if (reduce) return;
+  const parts = Array.from({ length: 9 }, (_, i) => { const c = document.createElementNS(NS, 'circle'), ang = i / 9 * Math.PI * 2 + Math.random() * .5;
+    c.setAttribute('class', 'spark'); c.setAttribute('fill', color); svg.appendChild(c); return { c, ang, v: .9 + Math.random() * .6 } });
+  const t0 = performance.now();
+  const step = now => { const k = Math.min(1, (now - t0) / 450);
+    for (const p of parts) { const d = p.v * k * (2 - k); p.c.setAttribute('cx', x + Math.cos(p.ang) * d); p.c.setAttribute('cy', y + Math.sin(p.ang) * d); p.c.setAttribute('r', .13 * (1 - k)) }
+    k < 1 ? requestAnimationFrame(step) : parts.forEach(p => p.c.remove()) };
+  requestAnimationFrame(step);
+}
 function tap(a) {
   if (a.gone || done || a.moving) return;
   clearHint();
   if (a.rot) return spin(a);
   const b = blocker(a, G.occ, G.n);
   if (b) {
-    a.moving = true; mistakes++; lives--; buzz([30, 40, 30]); hud();
+    a.moving = true; mistakes++; lives--; buzz([30, 40, 30]); hud(true);
     a.el.classList.add('bad'); const o = G.arrows[b.id].el; o.classList.add('bad');
+    $('board').classList.remove('shake'); void $('board').offsetWidth; $('board').classList.add('shake');
     animate(a, b.dist + .3, true, () => { a.moving = false; a.el.classList.remove('bad'); o.classList.remove('bad');
       if (lives <= 0) end(false) });
     return;
@@ -252,9 +311,9 @@ function tap(a) {
 }
 function spin(a) {
   a.moving = true; buzz(8);
-  const [cx, cy] = a.cells[0], t0 = performance.now(), dur = reduce ? 0 : 160;
-  const step = now => { const k = dur ? Math.min(1, (now - t0) / dur) : 1;
-    a.el.setAttribute('transform', `rotate(${90 * k} ${cx + .5} ${cy + .5})`);
+  const [cx, cy] = a.cells[0], t0 = performance.now(), dur = reduce ? 0 : 180;
+  const step = now => { const k = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - (1 - k) ** 3;
+    a.el.setAttribute('transform', `rotate(${90 * e} ${cx + .5} ${cy + .5})`);
     if (k < 1) return requestAnimationFrame(step);
     a.el.removeAttribute('transform'); a.dir = turn(a.dir); render(a, 0); a.moving = false;
     if (!blocker(a, G.occ, G.n)) launch(a) };
@@ -264,6 +323,7 @@ function launch(a) {
   a.gone = true; a.moving = true; buzz(10);
   for (const [x, y] of a.cells) G.occ[y * G.n + x] = -1;
   const [hx, hy] = a.cells[a.cells.length - 1];
+  burst(hx + .5, hy + .5, a.el.style.getPropertyValue('--c'));
   const edge = a.dir[0] > 0 ? G.n - hx : a.dir[0] < 0 ? hx + 1 : a.dir[1] > 0 ? G.n - hy : hy + 1;
   busy++; hud();
   animate(a, edge + a.cells.length + .5, false, () => { a.el.remove(); busy--;
@@ -275,6 +335,12 @@ function hint() {
   const free = G.arrows.find(a => !a.gone && canExit(a, G.occ, G.n));
   if (!free) return; clearHint(); free.el.classList.add('hint'); hints--; hud();
 }
+function confetti() {
+  if (reduce) return;
+  for (let i = 0; i < 70; i++) { const d = document.createElement('i'); d.className = 'confetti';
+    d.style.cssText = `left:${Math.random() * 100}vw;background:${COLORS[i % COLORS.length]};--dx:${(Math.random() - .5) * 160}px;--r:${Math.random() * 900 - 450}deg;animation-duration:${1.6 + Math.random() * 1.4}s;animation-delay:${Math.random() * .4}s`;
+    document.body.appendChild(d); setTimeout(() => d.remove(), 3600) }
+}
 function end(win) {
   done = true;
   const stars = win ? Math.max(1, 3 - mistakes) : 0;
@@ -282,16 +348,19 @@ function end(win) {
     store.set('max', Math.max(store.get('max', 1), level + 1)) }
   if (win && daily) store.set('daily', todayKey());
   $('endTag').textContent = daily ? 'Reto diario' : 'Nivel ' + level;
-  $('endTitle').textContent = win ? (stars === 3 ? '¡Perfecto!' : '¡Hecho!') : 'Sin vidas';
-  $('endStars').innerHTML = [0, 1, 2].map(i => `<span class="${i < stars ? '' : 'off'}">★</span>`).join('');
+  $('endTitle').textContent = win ? ['', '¡Superado!', '¡Muy bien!', '¡Perfecto!'][stars] : '¡Ups! Sin vidas';
+  $('endSub').textContent = win ? (mistakes ? `${mistakes} ${mistakes === 1 ? 'choque' : 'choques'}. ¡Sin choques consigues 3 estrellas!` : 'Sin un solo choque.') : 'Respira y vuelve a intentarlo.';
+  $('endStars').innerHTML = [0, 1, 2].map(i => `<svg><use href="#${i < stars ? 'star' : 'star0'}"/></svg>`).join('');
   $('bNext').style.display = win && !daily ? '' : 'none';
-  $('mEnd').classList.add('open'); buzz(win ? [20, 60, 20] : 200);
+  $('bRetry').className = win ? '' : 'primary'; $('bRetry').textContent = win ? 'Repetir' : 'Reintentar';
+  setTimeout(() => { $('mEnd').classList.add('open'); if (win) confetti() }, win ? 250 : 400);
+  buzz(win ? [20, 60, 20] : 200);
 }
 function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')) }
 function showLevels() {
   const max = store.get('max', 1), best = store.get('stars', {});
   $('levelList').innerHTML = Array.from({ length: max }, (_, i) => i + 1).map(l =>
-    `<button data-l="${l}">${l}<small>${'★'.repeat(best[l] || 0) || '&nbsp;'}</small></button>`).join('');
+    `<button data-l="${l}" class="${l === level && !daily ? 'cur' : ''}">${l}<small>${'★'.repeat(best[l] || 0)}</small></button>`).join('');
   $('mLevels').classList.add('open');
 }
 $('levelList').addEventListener('click', e => { const b = e.target.closest('button'); if (b) start(+b.dataset.l) });
@@ -302,7 +371,6 @@ $('bClose').onclick = closeModals;
 $('bDaily').onclick = () => start(level, true);
 $('bRetry').onclick = () => start(level, daily);
 $('bNext').onclick = () => start(level + 1);
-$('sub').textContent = store.get('daily', 0) === todayKey() ? 'Reto diario de hoy: completado ✓' : 'Toca una flecha: sale si el camino está libre';
 start(store.get('max', 1));
 }
 }
