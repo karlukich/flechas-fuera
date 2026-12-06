@@ -38,18 +38,18 @@
 html, body { height: 100% }
 body { margin: 0; color: var(--ink); font: 700 16px/1.4 'Nunito', system-ui, sans-serif; overflow: hidden;
   background: linear-gradient(170deg, var(--bg1), var(--bg2)) fixed; transition: background .6s; -webkit-tap-highlight-color: transparent; user-select: none;
-  padding: max(12px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom)) }
+  padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)) }
 .backdrop { position: fixed; left: 0; right: 0; bottom: 0; height: 38vh; pointer-events: none; z-index: 0; opacity: .55 }
 .backdrop svg { width: 100%; height: 100%; display: block }
-.app { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 12px; height: 100%; max-width: 560px; margin: 0 auto }
+.app { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 8px; height: 100%; max-width: 560px; margin: 0 auto }
 header { display: flex; align-items: center; justify-content: space-between; gap: 10px }
-h1 { font: 800 clamp(26px, 7.5vw, 36px)/1 'Baloo 2', sans-serif; margin: 0; letter-spacing: -.01em;
+h1 { flex: 1; font: 800 clamp(22px, 6.5vw, 32px)/1 'Baloo 2', sans-serif; margin: 0; letter-spacing: -.01em;
   background: linear-gradient(90deg, #FF5C8A, #FF9F43 50%, #845EF7); -webkit-background-clip: text; background-clip: text; color: transparent }
 .pill { font: 800 15px 'Baloo 2', sans-serif; background: var(--btn); border-radius: 999px; padding: 5px 14px;
   box-shadow: 0 3px 0 var(--btn-edge), 0 6px 14px var(--shadow); white-space: nowrap }
-.status { display: flex; align-items: center; gap: 12px }
+.status { display: flex; align-items: center; gap: 10px }
 .hearts { display: flex; gap: 4px }
-.hearts svg { width: 26px; height: 26px; transition: transform .3s, opacity .3s }
+.hearts svg { width: 22px; height: 22px; transition: transform .3s, opacity .3s }
 .hearts .off { opacity: .22; transform: scale(.8) }
 .hearts .lost { animation: lose .5s }
 @keyframes lose { 40% { transform: scale(1.4) rotate(-12deg) } }
@@ -57,15 +57,22 @@ h1 { font: 800 clamp(26px, 7.5vw, 36px)/1 'Baloo 2', sans-serif; margin: 0; lett
 .progress i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #51CF66, #22B8CF); transition: width .35s ease-out }
 .count { font: 800 14px 'Baloo 2', sans-serif; color: var(--muted); min-width: 3ch; text-align: right }
 .stage { flex: 1; display: grid; place-items: center; min-height: 0; container-type: size }
-.board { width: calc(min(100cqw, 100cqh) - 12px); height: calc(min(100cqw, 100cqh) - 12px); margin-bottom: 10px; background: var(--tray); border-radius: 28px; padding: 8px;
+.board { position: relative; width: 100%; height: calc(100% - 10px); margin-bottom: 10px; background: var(--tray); border-radius: 22px; padding: 5px;
   box-shadow: 0 10px 0 var(--btn-edge), 0 18px 36px var(--shadow), inset 0 2px 0 rgba(255,255,255,.6) }
 .board.shake { animation: shake .32s }
 @keyframes shake { 20%, 60% { transform: translateX(-6px) } 40%, 80% { transform: translateX(6px) } }
-.board svg { width: 100%; height: 100%; display: block; touch-action: manipulation; overflow: visible }
+.board svg { width: 100%; height: 100%; display: block; touch-action: none; overflow: visible }
+.board.zoomed svg { overflow: hidden }
+.zoom { position: absolute; right: 8px; bottom: 8px; display: grid; gap: 8px }
+.zoom[hidden] { display: none }
+.zoom button { width: 44px; min-height: 44px; border-radius: 50%; padding: 0; opacity: .92 }
+.meter { display: flex; gap: 8px; padding: 4px 10px; font-size: 14px } .meter[hidden] { display: none }
+.meter span { display: flex; align-items: center; gap: 2px } .meter svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
+.meter.low { color: var(--bad); animation: lose .6s infinite alternate }
 .tip { background: var(--btn); border-radius: 16px; padding: 8px 12px; font-size: 14px; text-align: center; box-shadow: 0 3px 0 var(--btn-edge) }
 .tip:empty { display: none }
 .bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px }
-button { font: 800 14px 'Baloo 2', sans-serif; color: var(--ink); background: var(--btn); border: 0; border-radius: 18px; min-height: 60px;
+button { font: 800 14px 'Baloo 2', sans-serif; color: var(--ink); background: var(--btn); border: 0; border-radius: 18px; min-height: 54px;
   display: grid; place-items: center; gap: 0; padding: 6px 4px; cursor: pointer; position: relative;
   box-shadow: 0 5px 0 var(--btn-edge), 0 8px 16px var(--shadow); transition: transform .12s, box-shadow .12s }
 button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--btn-edge), 0 3px 8px var(--shadow) }
@@ -92,6 +99,15 @@ button.primary { background: var(--accent); color: var(--on-accent); box-shadow:
 .rot .spinmark { fill: none; stroke: rgba(255,255,255,.7); stroke-width: .045; stroke-dasharray: .1 .09 }
 .rot.bad .disk { fill: var(--bad) }
 .spark { pointer-events: none }
+.rockb { fill: color-mix(in srgb, var(--t1) 12%, #8E8A99) } .rocksh { fill: color-mix(in srgb, var(--t1) 12%, #5E5868) } .rockhi { fill: rgba(255,255,255,.35) }
+.rock.bad .rockb { fill: var(--bad) }
+.ice { fill: rgba(208, 235, 255, .5); stroke: #fff; stroke-width: .05; stroke-linecap: round; stroke-linejoin: round; transform-box: fill-box; transform-origin: center; pointer-events: none }
+path.ice { fill: none; stroke-width: .06 }
+.ice.melt { animation: melt .3s forwards } @keyframes melt { to { opacity: 0; transform: scale(1.3) } }
+.rope { pointer-events: none } .rope path { fill: none; stroke: #8B5A2B; stroke-width: .11; stroke-dasharray: .2 .1; stroke-linecap: round } .rope circle { fill: #8B5A2B }
+.fog { pointer-events: none; transition: opacity .45s } .fog circle { fill: color-mix(in srgb, var(--tray) 55%, #CED4E4) }
+.fog.lift { opacity: 0 } .fog.wig { animation: wig .3s }
+@keyframes wig { 25%, 75% { transform: translateX(-.1px) } 50% { transform: translateX(.1px) } }
 /* diálogos */
 .modal { position: fixed; inset: 0; display: none; place-items: center; padding: 20px; z-index: 5;
   background: color-mix(in srgb, var(--bg2) 75%, transparent); backdrop-filter: blur(4px) }
@@ -108,6 +124,10 @@ button.primary { background: var(--accent); color: var(--on-accent); box-shadow:
 @keyframes star { to { opacity: 1; transform: none } }
 .row { display: flex; gap: 10px } .row > * { flex: 1 }
 .row button { min-height: 54px; font-size: 18px }
+.mapnav { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 8px; align-items: center }
+.mapnav h2 { font-size: 24px }
+.mapnav button { min-height: 48px; border-radius: 50% }
+.node.boss > circle { stroke-width: 8 }
 .mapsheet { width: min(520px, 100%); height: calc(100dvh - 24px); padding: 16px 12px 12px; grid-template-rows: auto minmax(0, 1fr) auto }
 .map { overflow-y: auto; padding: 0 2px 8px; display: grid; grid-auto-rows: max-content; gap: 14px; text-align: left; overscroll-behavior: contain }
 /* cada capítulo del mapa es una región con su cielo y su paisaje */
@@ -207,6 +227,7 @@ h1 { cursor: pointer }
   .bar { grid-area: bar; grid-template-columns: 1fr 1fr; align-self: end }
   .board { margin-bottom: 10px }
 }
+@media (max-width: 420px) { .app .who span:last-child { display: none } .app .who { padding: 4px } }
 .who { min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 4px 14px 4px 4px; border-radius: 999px; font-size: 15px; max-width: 50% }
 .who span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .av { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 800 17px 'Baloo 2', sans-serif; background: var(--c, #845EF7); box-shadow: inset 0 -3px 0 rgba(0,0,0,.18) }
@@ -249,16 +270,18 @@ input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
 <div class="app">
   <header>
     <h1 id="home" role="button" tabindex="0" aria-label="Volver a la pantalla de inicio">Flechas Fuera</h1>
+    <span class="pill" id="lvl">Nivel 1</span>
     <button class="who" id="bWho" aria-label="Cambiar de jugador"><span class="av" id="whoAv"></span><span id="whoName"></span></button>
   </header>
   <div class="status">
-    <span class="pill" id="lvl">Nivel 1</span>
     <div class="hearts" id="lives" role="img" aria-label="3 vidas"></div>
     <div class="progress" aria-hidden="true"><i id="prog"></i></div>
     <span class="count" id="count" aria-label="Flechas restantes"></span>
+    <span class="pill meter" id="meter" hidden></span>
   </div>
   <div class="tip" id="tip"></div>
-  <div class="stage"><div class="board" id="board"><svg id="svg" role="img" aria-label="Tablero"></svg></div></div>
+  <div class="stage"><div class="board" id="board"><svg id="svg" role="img" aria-label="Tablero"></svg>
+    <div class="zoom" id="zoom" hidden><button id="zIn" aria-label="Acercar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="zOut" aria-label="Alejar"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="zFit" aria-label="Ver todo el tablero"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div></div>
   <nav class="bar">
     <button id="bHint" aria-label="Pista"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Pista<span class="badge" id="hints">3</span></button>
     <button id="bRestart" aria-label="Reiniciar"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reiniciar</button>
@@ -282,8 +305,8 @@ input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
     <fieldset class="seg">
       <legend id="modeLegend"></legend>
       <label><input type="radio" name="cmode" value="facil">Fácil<small>5 vidas</small></label>
-      <label><input type="radio" name="cmode" value="medio">Medio<small>3 vidas</small></label>
-      <label><input type="radio" name="cmode" value="dificil">Difícil<small>Tableros grandes</small></label>
+      <label><input type="radio" name="cmode" value="medio">Medio<small>4 vidas</small></label>
+      <label><input type="radio" name="cmode" value="dificil">Difícil<small>3 vidas</small></label>
     </fieldset>
     <div class="sub" id="modeWarn" role="alert"></div>
     <div class="row" id="modeConfirm" hidden><button type="button" id="bModeNo">No</button><button type="button" class="primary" id="bModeYes">Sí, reiniciar</button></div>
@@ -292,8 +315,8 @@ input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
     <fieldset class="seg">
       <legend>Jugador nuevo: ¿en qué modo juega la historia?</legend>
       <label><input type="radio" name="mode" value="facil" checked>Fácil<small>5 vidas</small></label>
-      <label><input type="radio" name="mode" value="medio">Medio<small>3 vidas</small></label>
-      <label><input type="radio" name="mode" value="dificil">Difícil<small>Tableros grandes</small></label>
+      <label><input type="radio" name="mode" value="medio">Medio<small>4 vidas</small></label>
+      <label><input type="radio" name="mode" value="dificil">Difícil<small>3 vidas</small></label>
     </fieldset>
     <div class="row">
       <input id="newName" maxlength="16" placeholder="Nombre" aria-label="Nombre del jugador nuevo">
@@ -305,7 +328,7 @@ input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
 </div></div>
 
 <div class="modal" id="mLevels"><div class="sheet mapsheet">
-  <h2>Mapa</h2>
+  <div class="mapnav"><button id="mPrev" aria-label="Mundo anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="mapTitle">Mapa</h2><button id="mNext" aria-label="Mundo siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <div class="map" id="levelList"></div>
   <button id="bClose">Cerrar</button>
 </div></div>
@@ -318,67 +341,10 @@ input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
   <button class="primary" id="bStory">¡Vamos!</button>
 </div></div>
 
+<script src="engine.js"></script>
+<script src="worlds.js"></script>
 <script>
 {
-// ---------- lógica pura (sin DOM) ----------
-const DIRS = [[1,0],[0,1],[-1,0],[0,-1]];
-function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a;
-  t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
-
-// Primera celda ocupada por otra flecha en la línea de salida, o null si el camino está libre.
-function blocker(a, occ, n) {
-  let [x, y] = a.cells[a.cells.length - 1], d = 0;
-  for (;;) { x += a.dir[0]; y += a.dir[1];
-    if (x < 0 || y < 0 || x >= n || y >= n) return null;
-    const o = occ[y * n + x]; if (o !== -1 && o !== a.id) return { id: o, dist: d }; d++ }
-}
-// Una giratoria puede salir si alguna de las 4 direcciones está libre (basta con girarla hasta ella).
-function canExit(a, occ, n) { return a.rot ? DIRS.some(dir => !blocker({ ...a, dir }, occ, n)) : !blocker(a, occ, n) }
-const turn = ([dx, dy]) => [-dy, dx]; // 90° en sentido horario (y hacia abajo)
-// Sacar una flecha nunca bloquea a otra, así que basta con sacar las libres hasta vaciar.
-function solvable(arrows, occ, n) {
-  occ = occ.slice(); let left = arrows.slice(), moved = true;
-  while (left.length && moved) { moved = false;
-    left = left.filter(a => { if (!canExit(a, occ, n)) return true;
-      for (const [x, y] of a.cells) occ[y * n + x] = -1; moved = true; return false }) }
-  return left.length === 0;
-}
-function generate(n, maxLen, seed, rot = 0) {
-  const r = rng(seed), occ = Array(n * n).fill(-1), arrows = [];
-  let fails = 0;
-  while (fails < 300) {
-    const empty = []; occ.forEach((o, i) => o === -1 && empty.push(i));
-    if (!empty.length) break;
-    const s = empty[Math.floor(r() * empty.length)], cells = [[s % n, Math.floor(s / n)]];
-    let dir = DIRS[Math.floor(r() * 4)];
-    const isRot = rot > 0 && r() < rot, len = isRot ? 1 : 1 + Math.floor(r() * maxLen);
-    for (let k = 1; k < len; k++) {
-      const [cx, cy] = cells[cells.length - 1];
-      const opts = DIRS.filter(d => { const x = cx + d[0], y = cy + d[1];
-        return x >= 0 && y >= 0 && x < n && y < n && occ[y * n + x] === -1 && !cells.some(c => c[0] === x && c[1] === y) });
-      if (!opts.length) break;
-      dir = opts.includes(dir) && r() < .55 ? dir : opts[Math.floor(r() * opts.length)];
-      cells.push([cx + dir[0], cy + dir[1]]);
-    }
-    const a = { id: arrows.length, cells, dir, rot: isRot };
-    // la línea de salida no puede cruzar su propio cuerpo
-    const own = Array(n * n).fill(-1); cells.forEach(([x, y]) => own[y * n + x] = 999);
-    if (blocker(a, own, n)) { fails++; continue }
-    cells.forEach(([x, y]) => occ[y * n + x] = a.id); arrows.push(a);
-    if (!solvable(arrows, occ, n)) { arrows.pop(); cells.forEach(([x, y]) => occ[y * n + x] = -1); fails++ }
-  }
-  return { n, arrows, occ };
-}
-function levelParams(l) { return { n: Math.min(4 + Math.floor((l - 1) / 2), 9), maxLen: Math.min(2 + Math.floor(l / 3), 10),
-  rot: l < 4 ? 0 : Math.min(.12 + (l - 4) * .02, .3) } }
-
-// autocomprobación: los 40 primeros niveles y el diario se pueden resolver
-for (let l = 1; l <= 56; l++) { const p = levelParams(l), g = generate(p.n, p.maxLen, l * 7919, p.rot);
-  console.assert(g.arrows.length > 0 && solvable(g.arrows, g.occ, g.n), 'nivel irresoluble', l) }
-
-
-if (typeof document !== 'undefined') {
-// ---------- juego ----------
 const $ = id => document.getElementById(id), svg = $('svg'), NS = 'http://www.w3.org/2000/svg';
 const raw = { get(k, d) { try { return JSON.parse(localStorage.getItem('flechas.' + k)) ?? d } catch { return d } },
               set(k, v) { try { localStorage.setItem('flechas.' + k, JSON.stringify(v)) } catch {} },
@@ -387,88 +353,37 @@ const raw = { get(k, d) { try { return JSON.parse(localStorage.getItem('flechas.
 let player = raw.get('current', null);
 const store = { get: (k, d) => raw.get(`p.${player}.${k}`, d), set: (k, v) => raw.set(`p.${player}.${k}`, v) };
 const COLORS = ['#FF6B6B', '#FF9F43', '#F7B500', '#51CF66', '#22B8CF', '#4C8DFF', '#845EF7', '#F06595'];
-let G, level, daily = false, lives, hints, mistakes, busy = 0, done;
+let G, level = 0, daily = false, lives, hints, mistakes, busy = 0, done, taps = 0, secs = 0, timerId = 0;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms) } catch {} };
 const todayKey = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate() };
 
-// La historia: 6 lugares de 8 niveles y un cielo final sin fin
-const CH_LEN = 8, CHAPTERS = [
-  { name: 'El Huerto de la Abuela', c: '#51CF66',
-    intro: 'Una ráfaga de viento traviesa ha enredado todas las veletas del huerto. Las flechas apuntan a todas partes y nadie sabe por dónde sopla el aire. Desenrédalas una a una para que vuelva la calma.',
-    outro: 'Las veletas giran tranquilas otra vez. Pero la ráfaga se ha escapado silbando hacia el mar…' },
-  { name: 'El Puerto', c: '#22B8CF',
-    intro: 'En el puerto los barcos no pueden zarpar: la ráfaga ha amontonado las flechas de los muelles y tapan todas las salidas. Ábreles paso.',
-    outro: 'Los barcos salen en fila, uno detrás de otro. A lo lejos, la ráfaga se cuela entre los árboles del bosque.' },
-  { name: 'El Bosque de los Ecos', c: '#845EF7',
-    intro: 'Entre los árboles, las flechas de los senderos se retuercen como raíces. Cada eco te despista. Mira bien antes de tocar.',
-    outro: 'Los senderos vuelven a llevar a algún sitio. La ráfaga sube, cada vez más alto, hacia la montaña.' },
-  { name: 'La Montaña Nevada', c: '#4C8DFF',
-    intro: 'Los caminos de nieve son estrechos y largos. Las flechas serpentean entre las rocas heladas: un choque aquí y resbalas.',
-    outro: 'Desde la cima se ve un desierto dorado… y un remolino de arena que baila sobre las dunas.' },
-  { name: 'El Desierto de Ámbar', c: '#FF9F43',
-    intro: 'El remolino ha esparcido flechas por todas las dunas. Hace calor, pero ya casi la tienes: la ráfaga está cansada.',
-    outro: 'Agotada, la ráfaga sube hasta las nubes para esconderse en su castillo.' },
-  { name: 'El Castillo de las Nubes', c: '#F06595',
-    intro: 'Aquí vive la ráfaga. No es mala: solo se aburría. Desenreda su castillo y quizá aprenda a jugar contigo en vez de contra ti.',
-    outro: 'La ráfaga se ríe y se convierte en una brisa suave. Desde hoy te acompaña en cada partida. ¡Fin de la historia… por ahora!' },
-  { name: 'El Cielo Infinito', c: '#F7B500',
-    intro: 'Ya no queda nada enredado… salvo para quien quiera más. Te damos la bienvenida al cielo infinito: niveles sin fin para quien quiera más reto.' },
-];
-const chapterOf = l => Math.min(Math.floor((l - 1) / CH_LEN), CHAPTERS.length - 1);
-// colores de cada lugar: principal, secundario, detalle
-const THEMES = [['#51CF66', '#FFD43B', '#A0522D'], ['#22B8CF', '#4C8DFF', '#FF6B6B'], ['#2F9E44', '#845EF7', '#6B4430'],
-  ['#74C0FC', '#4C6EF5', '#FFFFFF'], ['#FFA94D', '#FFD43B', '#2F9E44'], ['#F06595', '#B197FC', '#FFFFFF'], ['#F7B500', '#364FC7', '#FFF3BF']];
-// paisaje de cada lugar (viewBox 400x160, suelo abajo)
-const range = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
-const SCENES = [
-  () => `<circle cx="335" cy="42" r="24" fill="var(--t2)"/><path d="M0 118 Q100 78 200 112 T400 100 V160 H0Z" fill="var(--t1)"/><path d="M0 138 Q120 110 260 132 T400 128 V160 H0Z" fill="color-mix(in srgb, var(--t1) 70%, #1b4d1b)"/>` +
-    range(9, i => `<rect x="${18 + i * 22}" y="${100 - Math.sin(i) * 4}" width="6" height="26" rx="2" fill="var(--t3)"/>`) + `<rect x="14" y="${106}" width="196" height="5" rx="2" fill="var(--t3)"/>` +
-    range(6, i => `<circle cx="${250 + i * 24}" cy="${128 + (i % 2) * 6}" r="7" fill="#FF6B6B"/><path d="M${250 + i * 24} ${121 + (i % 2) * 6} l-4 -7 M${250 + i * 24} ${121 + (i % 2) * 6} l4 -7" stroke="var(--t1)" stroke-width="3" stroke-linecap="round"/>`),
-  () => `<circle cx="70" cy="40" r="20" fill="#FFD43B"/><rect x="320" y="40" width="22" height="80" fill="#fff"/>` + range(3, i => `<rect x="320" y="${52 + i * 24}" width="22" height="10" fill="var(--t3)"/>`) + `<path d="M314 42 h34 l-17 -18z" fill="var(--t3)"/>` +
-    `<g><path d="M150 104 h80 l-12 18 h-56z" fill="var(--t3)"/><path d="M190 100 v-50 l32 46z" fill="#fff"/><path d="M186 100 v-38 l-24 36z" fill="#fff" opacity=".8"/></g>` +
-    `<path d="M0 115 ${range(10, i => `q20 -12 40 0 `)} V160 H0Z" fill="var(--t1)"/><path d="M0 132 ${range(10, i => `q20 -10 40 0 `)} V160 H0Z" fill="var(--t2)"/>`,
-  () => `<path d="M0 128 Q200 108 400 128 V160 H0Z" fill="color-mix(in srgb, var(--t1) 60%, #10301a)"/>` +
-    range(9, i => { const x = 20 + i * 46, h = 60 + (i * 37 % 35); return `<rect x="${x - 4}" y="${130 - 14}" width="8" height="18" fill="var(--t3)"/><path d="M${x} ${118 - h} l26 ${h} h-52z" fill="${i % 2 ? 'var(--t1)' : 'color-mix(in srgb, var(--t1) 70%, #0b2a14)'}"/>` }) +
-    range(7, i => `<circle cx="${40 + i * 55}" cy="${30 + (i * 23 % 40)}" r="3" fill="var(--t2)"/>`),
-  () => `<path d="M-20 140 L80 40 L150 110 L230 20 L330 120 L380 70 L440 140 V160 H-20Z" fill="var(--t2)"/>` +
-    `<path d="M60 60 L80 40 L100 60 L90 56 L80 64 L70 56Z M208 42 L230 20 L252 42 L240 38 L230 48 L220 38Z M366 84 L380 70 L394 84 L380 80Z" fill="var(--t3)"/>` +
-    `<path d="M0 135 Q200 115 400 135 V160 H0Z" fill="#fff"/>` + range(14, i => `<circle cx="${(i * 71) % 400}" cy="${(i * 37) % 90 + 10}" r="2.5" fill="#fff"/>`),
-  () => `<circle cx="300" cy="50" r="30" fill="var(--t2)"/><path d="M0 120 Q90 90 180 118 T400 108 V160 H0Z" fill="var(--t1)"/><path d="M0 140 Q150 118 300 138 T400 136 V160 H0Z" fill="color-mix(in srgb, var(--t1) 75%, #7a3b00)"/>` +
-    `<g fill="var(--t3)"><rect x="80" y="78" width="14" height="44" rx="7"/><rect x="66" y="88" width="10" height="20" rx="5"/><rect x="96" y="84" width="10" height="18" rx="5"/><rect x="330" y="92" width="11" height="30" rx="5"/></g>`,
-  () => `<g fill="var(--t1)"><rect x="160" y="60" width="80" height="60"/><rect x="146" y="40" width="22" height="80"/><rect x="232" y="40" width="22" height="80"/></g>` +
-    `<path d="M144 42 l13 -24 l13 24z M230 42 l13 -24 l13 24z" fill="var(--t2)"/><rect x="190" y="90" width="20" height="30" rx="10" fill="var(--t2)"/>` +
-    range(6, i => `<g fill="var(--t3)"><circle cx="${i * 80 - 10}" cy="${128 - (i % 2) * 8}" r="26"/><circle cx="${i * 80 + 22}" cy="${132 - (i % 2) * 8}" r="22"/><circle cx="${i * 80 + 46}" cy="${136}" r="18"/></g>`) + `<rect x="0" y="136" width="400" height="30" fill="var(--t3)"/>`,
-  () => range(30, i => `<circle cx="${(i * 97) % 400}" cy="${(i * 53) % 110 + 6}" r="${1.5 + i % 3}" fill="var(--t1)"/>`) +
-    `<circle cx="320" cy="44" r="24" fill="var(--t3)"/><circle cx="332" cy="38" r="22" fill="var(--bg2)"/><path d="M0 130 Q200 100 400 130 V160 H0Z" fill="var(--t2)"/>`,
-];
-const sceneSVG = (ch, extra = '') => `<svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMax slice">${SCENES[ch]()}${extra}</svg>`;
-// la ráfaga: una nubecilla con ojos y estela
-const GUST = (away) => `<g class="gust${away ? ' away' : ''}"><g><path class="tail" d="M-18 -6 q-30 -14 -62 -2 M-20 8 q-28 10 -54 0"/>` +
-  `<circle cx="0" cy="0" r="20" fill="#fff"/><circle cx="18" cy="4" r="14" fill="#fff"/><circle cx="-14" cy="6" r="13" fill="#fff"/>` +
-  `<circle cx="6" cy="-2" r="3.2" fill="#3B1F3F"/><circle cx="17" cy="-2" r="3.2" fill="#3B1F3F"/><path d="M7 7 q5 5 10 0" stroke="#3B1F3F" stroke-width="2.4" fill="none" stroke-linecap="round"/>` +
-  `<circle cx="1" cy="5" r="3" fill="#FF8FAB" opacity=".7"/><circle cx="23" cy="5" r="3" fill="#FF8FAB" opacity=".7"/></g></g>`;
-function applyTheme(ch) {
-  const [a, b, c] = THEMES[ch], r = document.documentElement.style;
+// 10 mundos de 30 niveles (worlds.js) y después el cielo infinito, que se repite por tramos de 30
+const LAST = WORLD_DATA.length - 1;
+const worldOf = l => Math.floor((l - 1) / WORLD_LEN);
+const wIdx = w => Math.min(w, LAST), dataOf = w => WORLD_DATA[wIdx(w)];
+const NEWS = ['lo básico', 'flechas que giran', 'rocas', 'hielo', 'cuerdas', 'niebla', 'toques contados', 'reloj', 'todo junto', 'la gran tormenta'];
+function applyTheme(w) {
+  const [a, b, c] = dataOf(w).theme, r = document.documentElement.style;
   r.setProperty('--t1', a); r.setProperty('--t2', b); r.setProperty('--t3', c);
-  $('backdrop').innerHTML = sceneSVG(ch);
+  $('backdrop').innerHTML = sceneSVG(wIdx(w));
 }
 let storyThen = null;
-function story(ch, outro, then) {
-  const C = CHAPTERS[ch]; applyTheme(ch); storyThen = then || null;
-  $('stScene').innerHTML = sceneSVG(ch, GUST(outro));
-  $('stTag').textContent = ch < CHAPTERS.length - 1 ? `Capítulo ${ch + 1}` : 'Epílogo';
-  $('stTitle').textContent = C.name; $('stText').textContent = outro ? C.outro : C.intro;
-  $('bStory').textContent = outro ? 'Continuar' : '¡Vamos!';
+function story(w, kind, then) {
+  const D = dataOf(w); applyTheme(w); storyThen = then || null;
+  $('stScene').innerHTML = sceneSVG(wIdx(w), GUST(kind === 'outro'));
+  $('stTag').textContent = w < LAST ? `Mundo ${w + 1}${kind === 'mid' ? ' · a mitad de camino' : ''}` : 'Epílogo';
+  $('stTitle').textContent = D.name; $('stText').textContent = D[kind];
+  $('bStory').textContent = kind === 'intro' ? '¡Vamos!' : 'Continuar';
   $('mStory').classList.add('open');
 }
 $('bStory').onclick = () => { $('mStory').classList.remove('open'); const t = storyThen; storyThen = null; t && t() };
 // al pasar de nivel, la ficha del jugador salta por el mapa hasta el siguiente
 let travelling = false;
 function travel(from, to) {
-  showLevels();
+  showLevels(worldOf(from));
   const A = $('levelList').querySelector(`[data-l="${from}"] circle`), B = $('levelList').querySelector(`[data-l="${to}"] circle`);
-  if (reduce || !A || !B || A.ownerSVGElement !== B.ownerSVGElement) return start(to);
+  if (reduce || !A || !B) return start(to);
   travelling = true;
   const [x0, y0, x1, y1] = [A.getAttribute('cx'), A.getAttribute('cy'), B.getAttribute('cx'), B.getAttribute('cy')].map(Number);
   const m = document.createElementNS(NS, 'g'), t = document.createElementNS(NS, 'text');
@@ -482,31 +397,46 @@ function travel(from, to) {
   requestAnimationFrame(step);
 }
 
-// el modo desplaza la dificultad de toda la historia y cambia vidas y pistas
-const MODES = { facil: { name: 'Fácil', off: 0, lives: 5, hints: 5 }, medio: { name: 'Medio', off: 8, lives: 3, hints: 3 }, dificil: { name: 'Difícil', off: 16, lives: 3, hints: 2 } };
-const modeOf = name => MODES[raw.get(`p.${name}.mode`, 'facil')] || MODES.facil;
+// el modo desplaza la dificultad de toda la historia (engine.js: MODE_TUNE)
+const MODE_NAMES = { facil: 'Fácil', medio: 'Medio', dificil: 'Difícil' };
+const modeKey = name => { const m = raw.get(`p.${name}.mode`, 'facil'); return MODE_TUNE[m] ? m : 'facil' };
 let maxLives = 3;
+// el tablero se genera con la forma del hueco disponible, para no desperdiciar pantalla
+function stageAspect() { const r = $('board').getBoundingClientRect(); return r.width > 50 && r.height > 50 ? r.height / r.width : 1.4 }
+const CLOCK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>';
+const TAP = '<svg viewBox="0 0 24 24"><path d="M9 11V5a2 2 0 0 1 4 0v5l4.5.9a2 2 0 0 1 1.6 2.3L18 19a3 3 0 0 1-3 2.5h-3.5a3 3 0 0 1-2.4-1.2L5.5 15.5a1.6 1.6 0 0 1 2.4-2.1L9 14.5"/></svg>';
 function start(l, isDaily = false) {
-  const M = modeOf(player), e = l + M.off;
-  level = l; daily = isDaily; maxLives = lives = daily ? 3 : M.lives; hints = daily ? 3 : M.hints; mistakes = 0; done = false;
-  const p = daily ? { n: 9, maxLen: 8, rot: .25 } : levelParams(e);
-  G = generate(p.n, p.maxLen, daily ? todayKey() : e * 7919, p.rot);
-  const rotNew = !daily && p.rot > 0 && (l === 1 || !levelParams(e - 1).rot);
-  $('tip').textContent = daily ? (store.get('daily', 0) === todayKey() ? 'Reto de hoy ya superado. ¡Puedes repetirlo!' : 'Reto diario: un tablero nuevo cada día.')
-    : (l === 1 ? 'Toca una flecha: sale volando si nada le tapa el camino. ' : '') +
-      (rotNew ? 'Las flechas redondas giran al tocarlas y salen cuando el camino queda libre.' : '');
-  $('lvl').textContent = daily ? 'Reto diario' : 'Nivel ' + l;
-  applyTheme(daily ? CHAPTERS.length - 1 : chapterOf(l));
-  draw(); hud(); closeModals(); $('intro').classList.remove('open');
-  if (!daily) { const ch = chapterOf(l), seen = store.get('seen', []);
-    if (!seen.includes(ch)) { store.set('seen', [...seen, ch]); story(ch) } }
+  stopTimer();
+  level = l; daily = isDaily;
+  const w = daily ? LAST : worldOf(l), k = (l - 1) % WORLD_LEN, tip = dataOf(w).tip, notice = !daily && raw.get('notice', 0);
+  $('tip').textContent = notice ? 'Novedad: 10 mundos de 30 niveles con reglas nuevas. Conservas tu nivel, pero los tableros han cambiado.'
+    : daily ? (store.get('daily', 0) === todayKey() ? 'Reto de hoy ya superado. ¡Puedes repetirlo!' : 'Reto diario: un tablero nuevo cada día.')
+    : l === 1 ? 'Toca una flecha: sale volando si nada le tapa el camino.'
+    : tip && k < 3 && w < LAST ? tip : k === WORLD_LEN - 1 ? '¡Nivel final del mundo! Un tablero más grande de lo normal.' : '';
+  if (notice) raw.del('notice');
+  $('lvl').textContent = daily ? 'Diario' : 'Nivel ' + l;
+  closeModals(); $('intro').classList.remove('open');
+  G = daily ? makeLevel(125, 'medio', stageAspect(), todayKey()) : makeLevel(l, modeKey(player), stageAspect(), l * 7919);
+  maxLives = lives = daily ? 3 : G.spec.lives; hints = daily ? 3 : G.spec.hints; mistakes = 0; done = false; taps = 0; secs = G.seconds;
+  applyTheme(w); draw(); hud();
+  if (secs) timerId = setInterval(tick, 1000);
+  if (!daily) { const seen = store.get('seen', []);
+    if (!seen.includes(wIdx(w))) { store.set('seen', [...seen, wIdx(w)]); story(w, 'intro') }
+    else if (k === 14 && w < LAST && !seen.includes('m' + w)) { store.set('seen', [...seen, 'm' + w]); story(w, 'mid') } }
 }
+// el reloj se para mientras hay una ventana abierta (historia, mapa…)
+function tick() { if (done || document.querySelector('.modal.open') || $('intro').classList.contains('open')) return;
+  secs--; hud(); if (secs <= 0) end(false, 'time') }
+function stopTimer() { clearInterval(timerId); timerId = 0 }
 function hud(lost) {
   $('lives').setAttribute('aria-label', `${lives} ${lives === 1 ? 'vida' : 'vidas'}`);
   $('lives').innerHTML = Array.from({ length: maxLives }, (_, i) => i).map(i => `<svg class="${i < lives ? '' : 'off'}${lost && i === lives ? ' lost' : ''}"><use href="#heart"/></svg>`).join('');
   $('hints').textContent = hints; $('bHint').disabled = !hints;
   const left = G.arrows.filter(a => !a.gone).length, total = G.arrows.length;
   $('prog').style.width = (100 * (total - left) / total) + '%'; $('count').textContent = left;
+  const m = $('meter'); m.hidden = !G.maxTaps && !G.seconds;
+  m.classList.toggle('low', (G.seconds && secs <= 10) || (G.maxTaps && G.maxTaps - taps <= 3));
+  m.innerHTML = (G.seconds ? `<span aria-label="Segundos">${CLOCK}${secs}</span>` : '') + (G.maxTaps ? `<span aria-label="Toques restantes">${TAP}${G.maxTaps - taps}</span>` : '');
 }
 // punto a distancia s a lo largo del cuerpo + línea de salida
 function pathPoint(a, s) {
@@ -531,26 +461,70 @@ function render(a, t) {
   for (const e of a.lines) e.setAttribute('points', s.line);
   for (const e of a.heads) e.setAttribute('points', s.head);
 }
+// ---------- zoom y desplazamiento (viewBox) ----------
+let base, vb, rocks = {};
+function setVB() { svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); $('board').classList.toggle('zoomed', vb.w < base.w - 1e-6) }
+function pxScale() { const r = svg.getBoundingClientRect(); return { r, s: Math.max(vb.w / r.width, vb.h / r.height) } }
+function clampVB() { vb.x = Math.max(base.x, Math.min(vb.x, base.x + base.w - vb.w)); vb.y = Math.max(base.y, Math.min(vb.y, base.y + base.h - vb.h)) }
+function zoomAt(f, cx, cy) {
+  const { r, s } = pxScale(), k = Math.max(Math.min(f, base.w / vb.w), 4 / vb.w, 4 / vb.h); // máximo: 4 casillas
+  const px = vb.x + (cx - r.left - (r.width - vb.w / s) / 2) * s, py = vb.y + (cy - r.top - (r.height - vb.h / s) / 2) * s;
+  vb = { x: px - (px - vb.x) * k, y: py - (py - vb.y) * k, w: vb.w * k, h: vb.h * k }; clampVB(); setVB();
+}
+function panBy(dx, dy) { const { s } = pxScale(); vb.x -= dx * s; vb.y -= dy * s; clampVB(); setVB() }
+const ptrs = new Map(); let moved = false, down = null, pinch = null;
+svg.addEventListener('pointerdown', e => { ptrs.set(e.pointerId, [e.clientX, e.clientY]); pinch = null;
+  if (ptrs.size === 1) { moved = false; down = [e.clientX, e.clientY] } else moved = true });
+svg.addEventListener('pointermove', e => {
+  const prev = ptrs.get(e.pointerId); if (!prev) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 2) { const [p, q] = [...ptrs.values()], d = Math.hypot(p[0] - q[0], p[1] - q[1]), mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+    if (pinch && d > 0) { zoomAt(pinch.d / d, mx, my); panBy(mx - pinch.mx, my - pinch.my) } pinch = { d, mx, my }; return }
+  if (!moved && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10) moved = true;
+  if (moved && vb.w < base.w) panBy(e.clientX - prev[0], e.clientY - prev[1]);
+});
+const lift = e => { if (!ptrs.delete(e.pointerId)) return; pinch = null;
+  if (e.type === 'pointerup' && !moved && !ptrs.size) { const g = e.target.closest && e.target.closest('.arrow'); if (g) tap(G.arrows[+g.dataset.id]) } };
+svg.addEventListener('pointerup', lift); svg.addEventListener('pointercancel', lift);
+svg.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.deltaY > 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY) }, { passive: false });
+const zoomCenter = f => { const r = svg.getBoundingClientRect(); zoomAt(f, r.left + r.width / 2, r.top + r.height / 2) };
+$('zIn').onclick = () => zoomCenter(1 / 1.5); $('zOut').onclick = () => zoomCenter(1.5); $('zFit').onclick = () => { vb = { ...base }; setVB() };
+
 function draw() {
-  const n = G.n; svg.setAttribute('viewBox', `0 0 ${n} ${n}`);
-  let bg = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) bg += `<rect class="cellbg" x="${x + .07}" y="${y + .07}" width=".86" height=".86" rx=".22"/>`;
+  const { W, H } = G; base = { x: -.12, y: -.12, w: W + .24, h: H + .24 }; vb = { ...base }; setVB(); rocks = {};
+  let bg = ''; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) bg += G.occ[y * W + x] === ROCK
+    ? `<g class="rock" data-i="${y * W + x}"><rect class="rocksh" x="${x + .1}" y="${y + .16}" width=".8" height=".76" rx=".32"/><rect class="rockb" x="${x + .1}" y="${y + .08}" width=".8" height=".76" rx=".32"/><ellipse class="rockhi" cx="${x + .38}" cy="${y + .3}" rx=".17" ry=".09"/></g>`
+    : `<rect class="cellbg" x="${x + .07}" y="${y + .07}" width=".86" height=".86" rx=".22"/>`;
   svg.innerHTML = bg;
+  svg.querySelectorAll('.rock').forEach(r => rocks[r.dataset.i] = r);
   const shift = (daily ? todayKey() : level) % COLORS.length;
   for (const a of G.arrows) {
-    a.gone = false; const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'arrow' + (a.rot ? ' rot' : ''));
-    g.style.setProperty('--c', COLORS[(a.id * 3 + shift) % COLORS.length]);
+    const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'arrow' + (a.rot ? ' rot' : '')); g.dataset.id = a.id;
+    g.style.setProperty('--c', COLORS[(Math.min(a.id, a.link >= 0 ? a.link : a.id) * 3 + shift) % COLORS.length]); // las parejas comparten color
     const [cx, cy] = a.cells[0].map(v => v + .5);
     g.innerHTML = (a.rot ? `<circle class="disksh" cx="${cx}" cy="${cy + .07}" r=".4"/><circle class="disk" cx="${cx}" cy="${cy}" r=".4"/><circle class="spinmark" cx="${cx}" cy="${cy}" r=".33"/>` : '') +
       '<polyline class="halo"/><g transform="translate(0 .08)"><polyline class="sh"/><polygon class="shh"/></g><polyline class="line"/><polygon class="head"/>' +
-      '<g transform="translate(-.035 -.045)"><polyline class="gloss"/></g><polyline class="hit"/>';
-    g.addEventListener('pointerdown', e => { e.preventDefault(); tap(a) });
+      '<g transform="translate(-.035 -.045)"><polyline class="gloss"/></g>' +
+      (a.ice ? a.cells.map(([x, y]) => `<rect class="ice" x="${x + .06}" y="${y + .06}" width=".88" height=".88" rx=".2"/><path class="ice" d="M${x + .3} ${y + .25} l.18 .22 l-.1 .2 l.25 .1"/>`).join('') : '') +
+      '<polyline class="hit"/>';
     a.el = g; a.lines = g.querySelectorAll('polyline'); a.heads = g.querySelectorAll('polygon');
     svg.appendChild(g); render(a, 0);
   }
+  // cuerdas entre parejas, por encima de las flechas
+  for (const a of G.arrows) if (a.link > a.id) { const b = G.arrows[a.link], p = a.cells[a.cells.length >> 1], q = b.cells[b.cells.length >> 1];
+    const r = document.createElementNS(NS, 'g'); r.setAttribute('class', 'rope');
+    const mx = (p[0] + q[0]) / 2 + .5 + (q[1] - p[1]) * .15, my = (p[1] + q[1]) / 2 + .5 - (q[0] - p[0]) * .15;
+    r.innerHTML = `<path d="M${p[0] + .5} ${p[1] + .5} Q${mx} ${my} ${q[0] + .5} ${q[1] + .5}"/><circle cx="${p[0] + .5}" cy="${p[1] + .5}" r=".14"/><circle cx="${q[0] + .5}" cy="${q[1] + .5}" r=".14"/>`;
+    svg.appendChild(r); a.rope = b.rope = r }
+  // niebla encima de todo; no captura toques (el toque llega a la flecha y responde «fog»)
+  for (const a of G.arrows) if (a.fog && !revealed(a, G)) { const f = document.createElementNS(NS, 'g'); f.setAttribute('class', 'fog');
+    f.innerHTML = a.cells.map(([x, y]) => `<circle cx="${x + .5}" cy="${y + .55}" r=".56"/><circle cx="${x + .3}" cy="${y + .35}" r=".32"/><circle cx="${x + .7}" cy="${y + .38}" r=".3"/>`).join('');
+    svg.appendChild(f); a.fogEl = f } else a.fogEl = null;
+  const { r } = pxScale(), cellPx = Math.min(r.width / base.w, r.height / base.h);
+  $('zoom').hidden = cellPx >= 34;
 }
 function animate(a, to, back, cb) {
   if (reduce) { render(a, back ? 0 : to); return cb() }
-  const speed = 16, t0 = performance.now(), dur = to / speed * 1000;
+  const speed = 16 + G.W / 2, t0 = performance.now(), dur = to / speed * 1000;
   const step = now => { let k = Math.min(1, (now - t0) / dur), t;
     if (back) t = to * (k < .5 ? k * 2 : 2 - k * 2); else t = to * k * k * (3 - 2 * k) * .3 + to * k * .7;
     render(a, t); k < 1 ? requestAnimationFrame(step) : cb() };
@@ -567,46 +541,57 @@ function burst(x, y, color) {
     k < 1 ? requestAnimationFrame(step) : parts.forEach(p => p.c.remove()) };
   requestAnimationFrame(step);
 }
+// Las reglas las decide engine.js (tapAction); aquí solo se anima. El estado lógico cambia al momento.
 function tap(a) {
-  if (a.gone || done || a.moving) return;
+  if (!a || a.gone || done || a.moving) return;
   clearHint();
-  if (a.rot) return spin(a);
-  const b = blocker(a, G.occ, G.n);
-  if (b) {
-    a.moving = true; mistakes++; lives--; buzz([30, 40, 30]); hud(true);
-    a.el.classList.add('bad'); const o = G.arrows[b.id].el; o.classList.add('bad');
-    $('board').classList.remove('shake'); void $('board').offsetWidth; $('board').classList.add('shake');
-    animate(a, b.dist + .3, true, () => { a.moving = false; a.el.classList.remove('bad'); o.classList.remove('bad');
-      if (lives <= 0) end(false) });
-    return;
-  }
-  launch(a);
+  const r = tapAction(a, G);
+  if (r.type === 'none') return;
+  if (r.type === 'fog') { buzz(6); const f = a.fogEl; if (f) { f.classList.remove('wig'); void f.getBoundingClientRect(); f.classList.add('wig') } return }
+  taps++;
+  if (r.type === 'crack') { buzz(14); a.el.querySelectorAll('.ice').forEach(e => { e.classList.add('melt'); setTimeout(() => e.remove(), 320) });
+    const [x, y] = a.cells[a.cells.length - 1]; burst(x + .5, y + .5, '#D0EBFF') }
+  else if (r.type === 'spin') { if (r.go) removeArrow(a, G); spin(a, r.go) }
+  else if (r.type === 'go') { r.ids.forEach(id => removeArrow(G.arrows[id], G)); r.ids.forEach(id => launch(G.arrows[id])) }
+  else bump(G.arrows[r.who], r.hit);
+  liftFog(); hud();
+  if (done || lives <= 0 || G.arrows.every(x => x.gone)) return;
+  if (G.maxTaps && taps >= G.maxTaps) { done = true; setTimeout(() => end(false, 'taps'), 700) }
 }
-function spin(a) {
-  a.moving = true; buzz(8);
+function liftFog() { for (const a of G.arrows) if (a.fogEl && revealed(a, G)) { const f = a.fogEl; a.fogEl = null; f.classList.add('lift'); setTimeout(() => f.remove(), 450) } }
+function bump(a, hit) {
+  a.moving = true; mistakes++; lives--; if (lives <= 0) done = true; buzz([30, 40, 30]); hud(true);
+  const [hx, hy] = a.cells[a.cells.length - 1], d = hit.dist + 1;
+  const o = hit.id >= 0 ? G.arrows[hit.id].el : rocks[(hy + a.dir[1] * d) * G.W + hx + a.dir[0] * d];
+  a.el.classList.add('bad'); o && o.classList.add('bad');
+  $('board').classList.remove('shake'); void $('board').offsetWidth; $('board').classList.add('shake');
+  animate(a, hit.dist + .3, true, () => { a.moving = false; a.el.classList.remove('bad'); o && o.classList.remove('bad');
+    if (lives <= 0) end(false, 'lives') });
+}
+function spin(a, go) {
+  a.moving = true; busy++; buzz(8); render(a, 0); // la dirección ya giró: se dibuja la nueva y se anima desde -90°
   const [cx, cy] = a.cells[0], t0 = performance.now(), dur = reduce ? 0 : 180;
   const step = now => { const k = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - (1 - k) ** 3;
-    a.el.setAttribute('transform', `rotate(${90 * e} ${cx + .5} ${cy + .5})`);
+    a.el.setAttribute('transform', `rotate(${90 * e - 90} ${cx + .5} ${cy + .5})`);
     if (k < 1) return requestAnimationFrame(step);
-    a.el.removeAttribute('transform'); a.dir = turn(a.dir); render(a, 0); a.moving = false;
-    if (!blocker(a, G.occ, G.n)) launch(a) };
+    a.el.removeAttribute('transform'); a.moving = false; busy--; if (go) launch(a) };
   requestAnimationFrame(step);
 }
 function launch(a) {
-  a.gone = true; a.moving = true; buzz(10);
-  for (const [x, y] of a.cells) G.occ[y * G.n + x] = -1;
+  a.moving = true; buzz(10);
+  if (a.rope) { a.rope.remove(); a.rope = null }
   const [hx, hy] = a.cells[a.cells.length - 1];
   burst(hx + .5, hy + .5, a.el.style.getPropertyValue('--c'));
-  const edge = a.dir[0] > 0 ? G.n - hx : a.dir[0] < 0 ? hx + 1 : a.dir[1] > 0 ? G.n - hy : hy + 1;
-  busy++; hud();
+  const edge = a.dir[0] > 0 ? G.W - hx : a.dir[0] < 0 ? hx + 1 : a.dir[1] > 0 ? G.H - hy : hy + 1;
+  busy++;
   animate(a, edge + a.cells.length + .5, false, () => { a.el.remove(); busy--;
-    if (G.arrows.every(x => x.gone) && !busy) end(true) });
+    if (!done && !busy && G.arrows.every(x => x.gone)) end(true) });
 }
 function clearHint() { svg.querySelectorAll('.hint').forEach(e => e.classList.remove('hint')) }
 function hint() {
   if (!hints || done) return;
-  const free = G.arrows.find(a => !a.gone && canExit(a, G.occ, G.n));
-  if (!free) return; clearHint(); free.el.classList.add('hint'); hints--; hud();
+  const free = G.arrows.find(a => canGo(a, G));
+  if (!free) return; clearHint(); free.el.classList.add('hint'); if (free.link >= 0) G.arrows[free.link].el.classList.add('hint'); hints--; hud();
 }
 function confetti() {
   if (reduce) return;
@@ -614,16 +599,19 @@ function confetti() {
     d.style.cssText = `left:${Math.random() * 100}vw;background:${COLORS[i % COLORS.length]};--dx:${(Math.random() - .5) * 160}px;--r:${Math.random() * 900 - 450}deg;animation-duration:${1.6 + Math.random() * 1.4}s;animation-delay:${Math.random() * .4}s`;
     document.body.appendChild(d); setTimeout(() => d.remove(), 3600) }
 }
-function end(win) {
-  done = true;
+const worldEnd = l => l % WORLD_LEN === 0 && worldOf(l) < LAST;
+function end(win, why) {
+  done = true; stopTimer();
   const stars = win ? Math.max(1, 3 - mistakes) : 0;
   if (win && !daily) { const best = store.get('stars', {}); best[level] = Math.max(best[level] || 0, stars); store.set('stars', best);
     store.set('max', Math.max(store.get('max', 1), level + 1)) }
   if (win && daily) store.set('daily', todayKey());
+  const wEnd = win && !daily && worldEnd(level);
   $('endTag').textContent = daily ? 'Reto diario' : 'Nivel ' + level;
-  $('endTitle').textContent = win && !daily && level % CH_LEN === 0 && chapterOf(level) < CHAPTERS.length - 1 ? '¡Capítulo superado!' : win ? ['', '¡Superado!', '¡Muy bien!', '¡Perfecto!'][stars] : '¡Ups! Sin vidas';
-  const chEnd = win && !daily && level % CH_LEN === 0 && CHAPTERS[chapterOf(level)].outro;
-  $('endSub').textContent = chEnd ? 'Pulsa «Siguiente» para ver qué pasa ahora…' : win ? (mistakes ? `${mistakes} ${mistakes === 1 ? 'choque' : 'choques'}. ¡Sin choques consigues 3 estrellas!` : 'Sin un solo choque.') : 'Respira y vuelve a intentarlo.';
+  $('endTitle').textContent = wEnd ? '¡Mundo superado!' : win ? ['', '¡Superado!', '¡Muy bien!', '¡Perfecto!'][stars]
+    : why === 'time' ? '¡Se acabó el tiempo!' : why === 'taps' ? '¡Sin toques!' : '¡Ups! Sin vidas';
+  $('endSub').textContent = wEnd ? 'Pulsa «Siguiente» para ver qué pasa ahora…' : win ? (mistakes ? `${mistakes} ${mistakes === 1 ? 'choque' : 'choques'}. ¡Sin choques consigues 3 estrellas!` : 'Sin un solo choque.')
+    : why === 'time' ? 'Hay que ir un poco más rápido. ¡Tú puedes!' : why === 'taps' ? 'Cada toque cuenta: piensa el orden antes de tocar.' : 'Respira y vuelve a intentarlo.';
   $('endStars').innerHTML = [0, 1, 2].map(i => `<svg><use href="#${i < stars ? 'star' : 'star0'}"/></svg>`).join('');
   $('bNext').style.display = win && !daily ? '' : 'none';
   $('bRetry').className = win ? '' : 'primary'; $('bRetry').textContent = win ? 'Repetir' : 'Reintentar';
@@ -631,83 +619,58 @@ function end(win) {
   buzz(win ? [20, 60, 20] : 200);
 }
 function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')) }
-// decoración del mapa: dibujos pequeños por capítulo (centrados en 0,0) y un hito al final de cada uno
-const TREE = c => `<rect x="-3" y="2" width="6" height="14" rx="2" fill="#8B5A2B"/><circle cy="-6" r="13" fill="${c}"/><circle cx="-5" cy="-10" r="4" fill="#fff" opacity=".25"/>`;
-const PINE = (c, snow) => `<rect x="-2.5" y="7" width="5" height="8" fill="#6B4430"/><path d="M0 -18 l13 26 h-26z" fill="${c}"/>${snow ? '<path d="M0 -18 l5 10 l-5 -2 l-5 2z" fill="#fff"/>' : ''}`;
-const CLOUD = `<g fill="#fff"><circle cx="-8" r="8"/><circle cx="4" cy="-4" r="10"/><circle cx="12" cy="2" r="7"/><rect x="-8" y="0" width="20" height="8" rx="4"/></g>`;
-const STAR = c => `<path d="M0 -9 L2.4 -2.4 L9 0 L2.4 2.4 L0 9 L-2.4 2.4 L-9 0 L-2.4 -2.4z" fill="${c}"/>`;
-const DECOS = [
-  [TREE('var(--t1)'), `<path d="M0 14 V2" stroke="#2F9E44" stroke-width="2.5"/>${range(5, i => `<circle cx="${Math.cos(i * 1.26) * 5}" cy="${Math.sin(i * 1.26) * 5 - 2}" r="4" fill="#FF8FAB"/>`)}<circle cy="-2" r="3" fill="#FFD43B"/>`,
-   `<circle r="8" fill="#FF6B6B"/><path d="M-4 -8 l4 3 l4 -3" stroke="#2F9E44" stroke-width="2.5" fill="none"/>`, `<circle cx="-8" r="8" fill="var(--t1)"/><circle cx="6" cy="-3" r="10" fill="var(--t1)"/><circle cx="2" cy="4" r="7" fill="color-mix(in srgb, var(--t1) 75%, #000)"/>`],
-  [`<path d="M-16 0 q8 -8 16 0 t16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`, `<path d="M-14 4 h28 l-5 8 h-18z" fill="var(--t3)"/><path d="M0 3 v-20 l12 18z" fill="#fff"/>`,
-   `<path d="M-10 0 q10 -9 18 0 q-8 9 -18 0z" fill="#FFA94D"/><path d="M8 0 l7 -6 v12z" fill="#FFA94D"/><circle cx="-4" cy="-1" r="1.6" fill="#333"/>`, `<circle r="8" fill="#fff"/><path d="M-8 0 a8 8 0 0 1 16 0z" fill="var(--t3)"/>`],
-  [PINE('var(--t1)'), PINE('color-mix(in srgb, var(--t1) 70%, #0b2a14)'), `<rect x="-3" y="0" width="6" height="9" rx="2" fill="#FFF3E0"/><path d="M-11 1 a11 10 0 0 1 22 0z" fill="#FF6B6B"/><circle cx="-4" cy="-4" r="2" fill="#fff"/><circle cx="4" cy="-3" r="1.6" fill="#fff"/>`,
-   `<circle r="7" fill="#FFE066" opacity=".3"/><circle r="2.6" fill="#FFE066"/>`],
-  [`<path d="M-18 12 L0 -14 L18 12z" fill="var(--t2)"/><path d="M-6 -5 L0 -14 L6 -5 L2 -7 L0 -4 L-2 -7z" fill="#fff"/>`, PINE('#2F9E44', true),
-   `<path d="M0 -8 V8 M-7 -4 L7 4 M-7 4 L7 -4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>`, `<ellipse rx="11" ry="7" fill="#ADB5BD"/><ellipse cx="-3" cy="-3" rx="5" ry="2" fill="#fff" opacity=".5"/>`],
-  [`<g fill="var(--t3)"><rect x="-4" y="-14" width="8" height="28" rx="4"/><rect x="-12" y="-6" width="6" height="12" rx="3"/><rect x="6" y="-10" width="6" height="10" rx="3"/></g>`,
-   `<path d="M-18 8 q18 -18 36 0z" fill="var(--t2)"/>`, `<ellipse rx="9" ry="6" fill="#C9A27A"/>`, `<path d="M0 12 V-6" stroke="#8B5A2B" stroke-width="3"/><path d="M0 -6 q-12 -2 -16 6 M0 -6 q12 -2 16 6 M0 -6 q-4 -10 -12 -10 M0 -6 q4 -10 12 -10" stroke="#2F9E44" stroke-width="3.5" fill="none" stroke-linecap="round"/>`],
-  [CLOUD, CLOUD, `<path d="M0 10 v8" stroke="#fff" stroke-width="1.5"/><ellipse rx="8" ry="10" fill="var(--t1)"/><ellipse cx="-3" cy="-4" rx="2" ry="3" fill="#fff" opacity=".5"/>`, STAR('#FFD43B')],
-  [STAR('var(--t1)'), STAR('#fff'), `<circle r="9" fill="#B197FC"/><ellipse rx="15" ry="4" fill="none" stroke="#FFD43B" stroke-width="2.2"/>`, `<circle r="2" fill="#fff"/>`],
-];
-const LANDMARKS = [
-  ['Casa de la abuela', `<rect x="-16" y="-6" width="32" height="24" fill="#FFF3E0"/><path d="M-21 -4 L0 -23 L21 -4z" fill="#FF6B6B"/><rect x="-4" y="6" width="8" height="12" fill="#8B5A2B"/><rect x="7" y="0" width="6" height="6" fill="#74C0FC"/><rect x="-13" y="0" width="6" height="6" fill="#74C0FC"/>`],
-  ['El faro', `<path d="M-8 18 L-5 -14 H5 L8 18z" fill="#fff"/><rect x="-6" y="-3" width="12" height="5" fill="var(--t3)"/><rect x="-7" y="8" width="14" height="5" fill="var(--t3)"/><rect x="-6" y="-21" width="12" height="7" fill="#FFD43B"/><path d="M-8 -21 L0 -28 L8 -21z" fill="var(--t3)"/>`],
-  ['El roble de los ecos', `<rect x="-4" y="0" width="8" height="18" fill="#6B4430"/><circle cy="-8" r="15" fill="var(--t1)"/><circle cx="-11" cy="-1" r="9" fill="var(--t1)"/><circle cx="11" cy="-1" r="9" fill="var(--t1)"/><circle cx="4" cy="-12" r="3" fill="var(--t2)"/><circle cx="-6" cy="-4" r="2.5" fill="var(--t2)"/>`],
-  ['La cumbre', `<path d="M-22 16 L0 -16 L22 16z" fill="var(--t2)"/><path d="M-7 -5 L0 -16 L7 -5 L3 -7 L0 -3 L-3 -7z" fill="#fff"/><path d="M0 -16 V-31" stroke="#333" stroke-width="2"/><path d="M0 -31 h11 l-3 4 l3 4 h-11z" fill="#FF6B6B"/>`],
-  ['La gran duna', `<path d="M-24 16 L0 -16 L24 16z" fill="#E8B96A"/><path d="M0 -16 L24 16 H6z" fill="#C9954A"/>`],
-  ['Castillo de la ráfaga', `<rect x="-16" y="-4" width="32" height="22" fill="var(--t1)"/><rect x="-21" y="-14" width="10" height="32" fill="var(--t1)"/><rect x="11" y="-14" width="10" height="32" fill="var(--t1)"/><path d="M-22 -14 l6 -11 l6 11z M10 -14 l6 -11 l6 11z" fill="var(--t2)"/><rect x="-4" y="6" width="8" height="12" rx="4" fill="var(--t2)"/>`],
-  ['', ''],
-];
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 // camino suave entre puntos (Catmull-Rom a curvas de Bézier)
 const smooth = P => P.map((p, i) => { if (!i) return `M${p}`; const a = P[i - 2] || P[i - 1], b = P[i - 1], d = P[i + 1] || p;
   return `C${b[0] + (p[0] - a[0]) / 6},${b[1] + (p[1] - a[1]) / 6} ${p[0] - (d[0] - b[0]) / 6},${p[1] - (d[1] - b[1]) / 6} ${p}` }).join(' ');
 const miniStar = (x, y, on) => `<path class="${on ? 'sty' : 'stw'}" transform="translate(${x} ${y})" d="M0 -6 L1.8 -1.9 L6 -1.6 L2.8 1.2 L3.7 5.4 L0 3.2 L-3.7 5.4 L-2.8 1.2 L-6 -1.6 L-1.8 -1.9z"/>`;
-function showLevels() {
-  const max = store.get('max', 1), best = store.get('stars', {}), last = CHAPTERS.length - 1, here = chapterOf(max);
-  let html = '';
-  for (let ch = 0; ch <= Math.min(here + 1, last); ch++) {
-    const C = CHAPTERS[ch], from = ch * CH_LEN + 1, to = ch < last ? from + CH_LEN - 1 : Math.max(from + CH_LEN - 1, max + 3), locked = from > max;
-    const [t1, t2, t3] = THEMES[ch], R = rng(ch * 977 + 5);
-    html += `<section class="region${locked ? ' locked' : ''}" style="--t1:${t1};--t2:${t2};--t3:${t3}"><div class="regbg">${sceneSVG(ch)}</div><div class="banner" style="--c:${C.c}"><b>${ch < last ? 'Capítulo ' + (ch + 1) : 'Epílogo'} · ${C.name}</b><span>${locked ? 'Se abre al terminar el capítulo anterior' : 'Niveles ' + from + '–' + (ch < last ? to : '∞')}</span></div>`;
-    const pts = []; for (let l = from; l <= to; l++) { const i = l - from; pts.push([150 + Math.sin(i * 1.15 + ch) * 82, 56 + i * 88]) }
-    const H = pts[pts.length - 1][1] + 70, [lx, ly] = pts[pts.length - 1];
-    const mark = LANDMARKS[ch][1] && ch < last ? [lx > 150 ? 62 : 238, ly - 6] : null;
-    // decoración a los lados, lejos de los niveles y del hito
-    let deco = '';
-    for (let y = 20; y < H - 10; y += 34) for (const side of [0, 1]) {
-      const x = side ? 246 + R() * 40 : 14 + R() * 40, yy = y + R() * 20;
-      if (pts.some(([px, py]) => Math.hypot(px - x, py - yy) < 46) || (mark && Math.hypot(mark[0] - x, mark[1] - yy) < 52) || R() < .25) continue;
-      const set = DECOS[ch];
-      deco += `<g transform="translate(${x.toFixed(1)} ${yy.toFixed(1)}) scale(${(.85 + R() * .45).toFixed(2)})">${set[Math.floor(R() * set.length)]}</g>`;
-    }
-    for (let k = 0; k < 16; k++) deco += `<circle cx="${(R() * 300).toFixed(1)}" cy="${(R() * H).toFixed(1)}" r="${(1 + R() * 2).toFixed(1)}" fill="${ch === last ? '#fff' : 'var(--t1)'}" opacity=".35"/>`;
-    const road = smooth([[pts[0][0], 0], ...pts, [pts[pts.length - 1][0], H]]);
-    html += `<svg viewBox="0 0 300 ${H}" style="--c:${C.c}">${deco}<path class="road-edge" d="${road}"/><path class="road" d="${road}"/><path class="road-dash" d="${road}"/>` +
-      (mark ? `<g transform="translate(${mark[0]} ${mark[1]}) scale(1.9)">${LANDMARKS[ch][1]}</g><text class="landlabel" x="${mark[0]}" y="${mark[1] + 50}">${LANDMARKS[ch][0]}</text>` : '') +
-      (ch === here && !locked ? `<g class="mapgust" transform="translate(${(mark ? mark[0] : 240)} ${(mark ? mark[1] - 78 : 40)}) scale(.75)">${GUST()}</g>` : '') +
-      pts.map(([x, y], i) => { const l = from + i, st = best[l] || 0, cls = l > max ? 'lock' : st ? 'done' : 'open';
-        return `<g class="node ${cls}${l === max ? ' here' : ''}" data-l="${l}" role="button" aria-label="Nivel ${l}${st ? ', ' + st + ' estrellas' : ''}${l > max ? ', bloqueado' : ''}">` +
-          `<ellipse class="nsh" cx="${x}" cy="${y + 6}" rx="27" ry="25"/><circle cx="${x}" cy="${y}" r="27"/>` +
-          (l > max ? `<g class="padlock" transform="translate(${x} ${y})"><rect x="-8" y="-3" width="16" height="13" rx="3"/><path d="M-5 -3 v-4 a5 5 0 0 1 10 0 v4" fill="none" stroke="currentColor" stroke-width="3" style="stroke:color-mix(in srgb, var(--t1) 40%, #555)"/></g>`
-            : `<text x="${x}" y="${y + 1}">${l}</text>`) +
-          (l < max || st ? [-15, 0, 15].map((dx, k) => miniStar(x + dx, y + 36 + (k === 1 ? 3 : 0), k < st)).join('') : '') +
-          (l === max ? `<g class="pin" style="transform-box:fill-box"><g transform="translate(${x} ${y - 52})"><path d="M0 17 l-8 -10 a13 13 0 1 1 16 0z" fill="${colorOf(player)}" stroke="#fff" stroke-width="3"/><text y="-2">${esc([...player][0].toUpperCase())}</text></g></g>` : '') + '</g>' }).join('') + '</svg></section>';
+// el mapa enseña un mundo cada vez; las flechas de arriba pasan de uno a otro
+let mapPage = 0;
+function showLevels(page) {
+  const max = store.get('max', 1), best = store.get('stars', {}), top = worldOf(max);
+  const w = mapPage = Math.max(0, Math.min(page ?? worldOf(level && !daily ? level : max), top + 1));
+  const D = dataOf(w), from = w * WORLD_LEN + 1, to = from + WORLD_LEN - 1, locked = from > max, R = rng(w * 977 + 5), [t1, t2, t3] = D.theme;
+  $('mapTitle').textContent = w < LAST ? `Mundo ${w + 1} de ${LAST}` : `Cielo infinito · tramo ${w - LAST + 1}`;
+  $('mPrev').disabled = w === 0; $('mNext').disabled = w >= top + 1;
+  let html = `<section class="region${locked ? ' locked' : ''}" style="--t1:${t1};--t2:${t2};--t3:${t3}"><div class="regbg">${sceneSVG(wIdx(w))}</div>` +
+    `<div class="banner" style="--c:${D.c}"><b>${esc(D.name)}</b><span>${locked ? 'Se abre al terminar el mundo anterior' : `Niveles ${from}–${to} · Novedad: ${NEWS[Math.min(w, NEWS.length - 1)]}`}</span></div>`;
+  const pts = []; for (let i = 0; i < WORLD_LEN; i++) pts.push([150 + Math.sin(i * 1.15 + w) * 82, 56 + i * 80]);
+  const H = pts[pts.length - 1][1] + 70, [lx, ly] = pts[pts.length - 1];
+  const mark = D.landmark[1] ? [lx > 150 ? 62 : 238, ly - 6] : null;
+  // decoración a los lados, lejos de los niveles y del hito
+  let deco = '';
+  for (let y = 20; y < H - 10; y += 34) for (const side of [0, 1]) {
+    const x = side ? 246 + R() * 40 : 14 + R() * 40, yy = y + R() * 20;
+    if (pts.some(([px, py]) => Math.hypot(px - x, py - yy) < 46) || (mark && Math.hypot(mark[0] - x, mark[1] - yy) < 52) || R() < .25) continue;
+    deco += `<g transform="translate(${x.toFixed(1)} ${yy.toFixed(1)}) scale(${(.85 + R() * .45).toFixed(2)})">${D.decos[Math.floor(R() * D.decos.length)]}</g>`;
   }
+  for (let k = 0; k < 40; k++) deco += `<circle cx="${(R() * 300).toFixed(1)}" cy="${(R() * H).toFixed(1)}" r="${(1 + R() * 2).toFixed(1)}" fill="${w >= LAST ? '#fff' : 'var(--t1)'}" opacity=".35"/>`;
+  const road = smooth([[pts[0][0], 0], ...pts, [pts[pts.length - 1][0], H]]);
+  html += `<svg viewBox="0 0 300 ${H}" style="--c:${D.c}">${deco}<path class="road-edge" d="${road}"/><path class="road" d="${road}"/><path class="road-dash" d="${road}"/>` +
+    (mark ? `<g transform="translate(${mark[0]} ${mark[1]}) scale(1.9)">${D.landmark[1]}</g><text class="landlabel" x="${mark[0]}" y="${mark[1] + 50}">${esc(D.landmark[0])}</text>` : '') +
+    (w === top ? `<g class="mapgust" transform="translate(${mark ? mark[0] : 240} ${mark ? mark[1] - 78 : 40}) scale(.75)">${GUST()}</g>` : '') +
+    pts.map(([x, y], i) => { const l = from + i, st = best[l] || 0, cls = l > max ? 'lock' : st ? 'done' : 'open';
+      return `<g class="node ${cls}${l === max ? ' here' : ''}${(l - 1) % WORLD_LEN === WORLD_LEN - 1 ? ' boss' : ''}" data-l="${l}" role="button" aria-label="Nivel ${l}${st ? ', ' + st + ' estrellas' : ''}${l > max ? ', bloqueado' : ''}">` +
+        `<ellipse class="nsh" cx="${x}" cy="${y + 6}" rx="27" ry="25"/><circle cx="${x}" cy="${y}" r="27"/>` +
+        (l > max ? `<g class="padlock" transform="translate(${x} ${y})"><rect x="-8" y="-3" width="16" height="13" rx="3"/><path d="M-5 -3 v-4 a5 5 0 0 1 10 0 v4" fill="none" stroke-width="3" style="stroke:color-mix(in srgb, var(--t1) 40%, #555)"/></g>`
+          : `<text x="${x}" y="${y + 1}">${l}</text>`) +
+        (l < max || st ? [-15, 0, 15].map((dx, k) => miniStar(x + dx, y + 36 + (k === 1 ? 3 : 0), k < st)).join('') : '') +
+        (l === max ? `<g class="pin" style="transform-box:fill-box"><g transform="translate(${x} ${y - 52})"><path d="M0 17 l-8 -10 a13 13 0 1 1 16 0z" fill="${colorOf(player)}" stroke="#fff" stroke-width="3"/><text y="-2">${esc([...player][0].toUpperCase())}</text></g></g>` : '') + '</g>' }).join('') + '</svg></section>';
   $('levelList').innerHTML = html;
   $('mLevels').classList.add('open');
-  $('levelList').querySelector('.here')?.scrollIntoView({ block: 'center' });
+  const here = $('levelList').querySelector('.here'); if (here) here.scrollIntoView({ block: 'center' }); else $('levelList').scrollTop = 0;
 }
+$('mPrev').onclick = () => showLevels(mapPage - 1);
+$('mNext').onclick = () => showLevels(mapPage + 1);
 $('levelList').addEventListener('click', e => { const g = e.target.closest('[data-l]'); if (g && !travelling && +g.dataset.l <= store.get('max', 1)) start(+g.dataset.l) });
 $('bHint').onclick = hint;
 $('bRestart').onclick = () => start(level, daily);
-$('bLevels').onclick = showLevels;
+$('bLevels').onclick = () => showLevels();
 $('bClose').onclick = closeModals;
 $('bDaily').onclick = () => start(level, true);
 $('bRetry').onclick = () => start(level, daily);
-$('bNext').onclick = () => { const l = level, ch = chapterOf(l);
-  if (l % CH_LEN === 0 && CHAPTERS[ch].outro) { closeModals(); story(ch, true, () => start(l + 1)) } else travel(l, l + 1) };
+$('bNext').onclick = () => { const l = level;
+  if (worldEnd(l)) { closeModals(); story(worldOf(l), 'outro', () => start(l + 1)) } else travel(l, l + 1) };
 const colorOf = name => COLORS[[...name].reduce((h, ch) => h * 31 + ch.codePointAt(0) >>> 0, 7) % COLORS.length];
 function avatar(el, name) { el.textContent = [...name][0].toUpperCase(); el.style.setProperty('--c', colorOf(name)) }
 function showPlayers() {
@@ -715,7 +678,7 @@ function showPlayers() {
   $('playerList').replaceChildren(...list.map(name => {
     const b = document.createElement('button'), av = document.createElement('span'), t = document.createElement('span'), sm = document.createElement('small');
     const stars = Object.values(raw.get(`p.${name}.stars`, {})).reduce((a, x) => a + x, 0);
-    av.className = 'av'; avatar(av, name); t.textContent = name; sm.textContent = `${modeOf(name).name} · Nivel ${raw.get(`p.${name}.max`, 1)} · ${stars} ★`;
+    av.className = 'av'; avatar(av, name); t.textContent = name; sm.textContent = `${MODE_NAMES[modeKey(name)]} · Nivel ${raw.get(`p.${name}.max`, 1)} · ${stars} ★`;
     t.appendChild(sm); b.append(av, t); if (name === player) b.className = 'cur';
     b.onclick = () => choose(name); return b }));
   $('pErr').textContent = ''; $('bPClose').style.display = player ? '' : 'none';
@@ -729,14 +692,15 @@ function choose(name, play) {
   if (play || !$('intro').classList.contains('open')) start(store.get('max', 1)); else { closeModals(); showIntro() }
 }
 function showIntro() {
-  const l = player ? store.get('max', 1) : 1, ch = chapterOf(l);
-  applyTheme(ch);
-  $('introLand').innerHTML = sceneSVG(ch);
+  stopTimer();
+  const l = player ? store.get('max', 1) : 1, w = worldOf(l);
+  applyTheme(w);
+  $('introLand').innerHTML = sceneSVG(wIdx(w));
   // flechas de colores cruzando el cielo y la ráfaga paseando
-  $('introSky').innerHTML = (reduce ? '' : range(4, i => { const c = COLORS[(i * 3) % COLORS.length];
-    return `<svg class="fly" viewBox="0 0 60 20" style="top:${[9, 17, 60, 67][i]}%;animation-duration:${5 + (i * 1.7) % 4}s;animation-delay:-${i * 1.3}s;opacity:.85"><path d="M6 10 H42" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M38 1 L57 10 L38 19Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/></svg>` })) +
+  $('introSky').innerHTML = (reduce ? '' : Array.from({ length: 4 }, (_, i) => { const c = COLORS[(i * 3) % COLORS.length];
+    return `<svg class="fly" viewBox="0 0 60 20" style="top:${[9, 17, 60, 67][i]}%;animation-duration:${5 + (i * 1.7) % 4}s;animation-delay:-${i * 1.3}s;opacity:.85"><path d="M6 10 H42" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M38 1 L57 10 L38 19Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/></svg>` }).join('')) +
     `<svg style="position:absolute;left:0;top:${innerHeight > 600 ? 62 : 70}%;width:100%;height:70px;overflow:visible" viewBox="0 0 100 70" preserveAspectRatio="xMinYMid meet"><g transform="translate(0 35)">${GUST()}</g></svg>`;
-  $('iPlaySub').textContent = player ? `${modeOf(player).name} · Nivel ${l} · ${CHAPTERS[ch].name}` : 'Crea tu jugador para empezar';
+  $('iPlaySub').textContent = player ? `${MODE_NAMES[modeKey(player)]} · Nivel ${l} · ${dataOf(w).name}` : 'Crea tu jugador para empezar';
   if (!player) { $('iWhoName').textContent = '¿Quién juega?'; $('iWhoAv').textContent = '?' }
   closeModals(); $('intro').classList.add('open');
 }
@@ -760,13 +724,13 @@ $('fNew').addEventListener('submit', e => {
 function resetModeBox() {
   $('modeBox').hidden = !player; if (!player) return;
   $('modeLegend').textContent = `Modo de ${player}`;
-  const cur = raw.get(`p.${player}.mode`, 'facil');
+  const cur = modeKey(player);
   document.querySelectorAll('input[name="cmode"]').forEach(r => r.checked = r.value === cur);
   $('modeWarn').textContent = ''; $('modeConfirm').hidden = true;
 }
 document.querySelectorAll('input[name="cmode"]').forEach(r => r.addEventListener('change', () => {
-  if (r.value === raw.get(`p.${player}.mode`, 'facil')) return resetModeBox();
-  $('modeWarn').textContent = `Pasar a ${MODES[r.value].name} reinicia la historia de ${player} desde el nivel 1 y borra sus estrellas. ¿Seguro?`;
+  if (r.value === modeKey(player)) return resetModeBox();
+  $('modeWarn').textContent = `Pasar a ${MODE_NAMES[r.value]} reinicia la historia de ${player} desde el nivel 1 y borra sus estrellas. ¿Seguro?`;
   $('modeConfirm').hidden = false;
 }));
 $('bModeNo').onclick = resetModeBox;
@@ -777,10 +741,11 @@ $('bModeYes').onclick = () => {
 };
 $('bWho').onclick = showPlayers;
 $('bPClose').onclick = closeModals;
+// partidas de la versión anterior (capítulos de 8 niveles): se conserva el nivel, se vuelven a ver las historias
+if (raw.get('v', 1) < 2) { const list = raw.get('profiles', []); list.forEach(n => raw.del(`p.${n}.seen`)); if (list.length) raw.set('notice', 1); raw.set('v', 2) }
 if (player && raw.get('profiles', []).includes(player)) { $('whoName').textContent = player; avatar($('whoAv'), player); $('iWhoName').textContent = player; avatar($('iWhoAv'), player) } else player = null;
 showIntro();
 if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname.endsWith('github.io')) navigator.serviceWorker.register('sw.js').catch(() => {});
-}
 }
 </script>
 </body>
