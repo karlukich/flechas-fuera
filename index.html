@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FFE3D3">
+<meta name="theme-color" content="#F06595">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flechas">
 <title>Flechas Fuera</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap">
 <style>
@@ -772,6 +779,7 @@ $('bWho').onclick = showPlayers;
 $('bPClose').onclick = closeModals;
 if (player && raw.get('profiles', []).includes(player)) { $('whoName').textContent = player; avatar($('whoAv'), player); $('iWhoName').textContent = player; avatar($('iWhoAv'), player) } else player = null;
 showIntro();
+if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname.endsWith('github.io')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 }
 </script>
