@@ -172,6 +172,8 @@ path.ice { fill: none; stroke-width: .06 }
 .intro .land svg { width: 100%; height: 100%; display: block }
 .intro .top { position: relative; width: 100%; max-width: 520px; display: flex; justify-content: flex-end }
 .intro .who { max-width: 70% }
+.intro .hub { margin-right: auto; padding: 4px 14px 4px 10px; color: inherit; text-decoration: none }
+.intro .hub[hidden] { display: none }
 .intro .mid { position: relative; align-self: center; display: grid; justify-items: center; gap: 10px; text-align: center; margin-top: -8vh }
 .logo { font: 800 clamp(54px, 17vw, 92px)/.86 'Baloo 2', sans-serif; margin: 0; letter-spacing: -.02em;
   background: linear-gradient(100deg, #FF5C8A, #FF9F43 45%, #845EF7); -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -286,7 +288,7 @@ input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
 <div class="intro" id="intro">
   <div class="sky" id="introSky" aria-hidden="true"></div>
   <div class="land" id="introLand" aria-hidden="true"></div>
-  <div class="top"><button class="who" id="iWho" aria-label="Cambiar de jugador"><span class="av" id="iWhoAv"></span><span id="iWhoName">¿Quién juega?</span></button></div>
+  <div class="top"><button type="button" class="who hub" id="iHub" hidden onclick="location.href='../juegos/'" aria-label="Volver a todos los juegos"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span>Juegos</span></button><script>try{if(sessionStorage.hub)iHub.hidden=false}catch(e){}</script><button class="who" id="iWho" aria-label="Cambiar de jugador"><span class="av" id="iWhoAv"></span><span id="iWhoName">¿Quién juega?</span></button></div>
   <div class="mid">
     <h2 class="logo">Flechas<br>Fuera</h2>
     <p class="tagline">Desenreda el viento, flecha a flecha</p>
