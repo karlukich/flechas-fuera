@@ -112,6 +112,17 @@ button.primary { background: var(--accent); color: var(--on-accent); box-shadow:
   .bar { grid-area: bar; grid-template-columns: 1fr 1fr; align-self: end }
   .board { margin-bottom: 10px }
 }
+.who { min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 4px 14px 4px 4px; border-radius: 999px; font-size: 15px; max-width: 50% }
+.who span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.av { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 800 17px 'Baloo 2', sans-serif; background: var(--c, #845EF7); box-shadow: inset 0 -3px 0 rgba(0,0,0,.18) }
+.players { display: grid; gap: 10px; max-height: 44vh; overflow-y: auto; padding: 4px 4px 10px }
+.players button { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 14px; text-align: left; font-size: 18px }
+.players button.cur { outline: 3px solid var(--accent) }
+.players small { display: block; font: 700 13px 'Nunito', sans-serif; color: var(--muted) }
+input { font: 700 16px 'Nunito', sans-serif; color: var(--ink); background: var(--cell); border: 0; border-radius: 16px; min-height: 54px; padding: 0 16px; user-select: text; box-shadow: inset 0 2px 3px var(--shadow) }
+input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+#fNew input { flex: 1.6 }
+.sub:empty { display: none }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important } .confetti { display: none } }
 </style>
 </head>
@@ -126,9 +137,10 @@ button.primary { background: var(--accent); color: var(--on-accent); box-shadow:
 <div class="app">
   <header>
     <h1>Flechas Fuera</h1>
-    <span class="pill" id="lvl">Nivel 1</span>
+    <button class="who" id="bWho" aria-label="Cambiar de jugador"><span class="av" id="whoAv"></span><span id="whoName"></span></button>
   </header>
   <div class="status">
+    <span class="pill" id="lvl">Nivel 1</span>
     <div class="hearts" id="lives" role="img" aria-label="3 vidas"></div>
     <div class="progress" aria-hidden="true"><i id="prog"></i></div>
     <span class="count" id="count" aria-label="Flechas restantes"></span>
@@ -149,6 +161,17 @@ button.primary { background: var(--accent); color: var(--on-accent); box-shadow:
   <h2 id="endTitle">¡Hecho!</h2>
   <div class="sub" id="endSub"></div>
   <div class="row"><button id="bRetry">Repetir</button><button class="primary" id="bNext">Siguiente</button></div>
+</div></div>
+
+<div class="modal" id="mPlayers"><div class="sheet">
+  <h2>¿Quién juega?</h2>
+  <div class="players" id="playerList"></div>
+  <form class="row" id="fNew" autocomplete="off">
+    <input id="newName" maxlength="16" placeholder="Nombre nuevo" aria-label="Nombre del jugador nuevo">
+    <button class="primary" type="submit">Añadir</button>
+  </form>
+  <div class="sub" id="pErr" role="alert"></div>
+  <button id="bPClose">Cerrar</button>
 </div></div>
 
 <div class="modal" id="mLevels"><div class="sheet">
@@ -219,8 +242,12 @@ for (let l = 1; l <= 40; l++) { const p = levelParams(l), g = generate(p.n, p.ma
 if (typeof document !== 'undefined') {
 // ---------- juego ----------
 const $ = id => document.getElementById(id), svg = $('svg'), NS = 'http://www.w3.org/2000/svg';
-const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('flechas.' + k)) ?? d } catch { return d } },
-                set(k, v) { try { localStorage.setItem('flechas.' + k, JSON.stringify(v)) } catch {} } };
+const raw = { get(k, d) { try { return JSON.parse(localStorage.getItem('flechas.' + k)) ?? d } catch { return d } },
+              set(k, v) { try { localStorage.setItem('flechas.' + k, JSON.stringify(v)) } catch {} },
+              del(k) { try { localStorage.removeItem('flechas.' + k) } catch {} } };
+// cada jugador guarda su progreso con su propio prefijo
+let player = raw.get('current', null);
+const store = { get: (k, d) => raw.get(`p.${player}.${k}`, d), set: (k, v) => raw.set(`p.${player}.${k}`, v) };
 const COLORS = ['#FF6B6B', '#FF9F43', '#F7B500', '#51CF66', '#22B8CF', '#4C8DFF', '#845EF7', '#F06595'];
 let G, level, daily = false, lives, hints, mistakes, busy = 0, done;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -380,7 +407,36 @@ $('bClose').onclick = closeModals;
 $('bDaily').onclick = () => start(level, true);
 $('bRetry').onclick = () => start(level, daily);
 $('bNext').onclick = () => start(level + 1);
-start(store.get('max', 1));
+const colorOf = name => COLORS[[...name].reduce((h, ch) => h * 31 + ch.codePointAt(0) >>> 0, 7) % COLORS.length];
+function avatar(el, name) { el.textContent = [...name][0].toUpperCase(); el.style.setProperty('--c', colorOf(name)) }
+function showPlayers() {
+  const list = raw.get('profiles', []);
+  $('playerList').replaceChildren(...list.map(name => {
+    const b = document.createElement('button'), av = document.createElement('span'), t = document.createElement('span'), sm = document.createElement('small');
+    const stars = Object.values(raw.get(`p.${name}.stars`, {})).reduce((a, x) => a + x, 0);
+    av.className = 'av'; avatar(av, name); t.textContent = name; sm.textContent = `Nivel ${raw.get(`p.${name}.max`, 1)} · ${stars} ★`;
+    t.appendChild(sm); b.append(av, t); if (name === player) b.className = 'cur';
+    b.onclick = () => choose(name); return b }));
+  $('pErr').textContent = ''; $('bPClose').style.display = player ? '' : 'none';
+  $('mPlayers').classList.add('open');
+}
+function choose(name) {
+  player = name; raw.set('current', name);
+  $('whoName').textContent = name; avatar($('whoAv'), name);
+  start(store.get('max', 1));
+}
+$('fNew').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('newName').value.trim().replace(/\s+/g, ' '), list = raw.get('profiles', []);
+  if (!name) return $('pErr').textContent = 'Escribe un nombre.';
+  if (list.some(n => n.toLowerCase() === name.toLowerCase())) return $('pErr').textContent = 'Ese nombre ya existe.';
+  // el progreso de antes de haber perfiles pasa al primer jugador
+  if (!list.length) for (const k of ['max', 'stars', 'daily']) { const v = raw.get(k, null); if (v !== null) { raw.set(`p.${name}.${k}`, v); raw.del(k) } }
+  raw.set('profiles', [...list, name]); $('newName').value = ''; choose(name);
+});
+$('bWho').onclick = showPlayers;
+$('bPClose').onclick = closeModals;
+if (player && raw.get('profiles', []).includes(player)) choose(player); else { player = null; showPlayers() }
 }
 }
 </script>
