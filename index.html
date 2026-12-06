@@ -98,6 +98,35 @@ button.primary { background: var(--accent); color: var(--on-accent); box-shadow:
 @keyframes star { to { opacity: 1; transform: none } }
 .row { display: flex; gap: 10px } .row > * { flex: 1 }
 .row button { min-height: 54px; font-size: 18px }
+.mapsheet { width: min(460px, 100%); max-height: calc(100dvh - 40px); padding: 18px 14px 14px; grid-template-rows: auto minmax(0, 1fr) auto }
+.map { overflow-y: auto; padding: 0 4px 8px; display: grid; gap: 6px; text-align: left }
+.banner { border-radius: 18px; padding: 10px 14px; color: #fff; background: var(--c); box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 60%, #2A0A2A) }
+.banner b { display: block; font: 800 20px/1.1 'Baloo 2', sans-serif } .banner span { font-size: 13px; opacity: .92 }
+.banner.locked { filter: grayscale(.7); opacity: .6 }
+.map svg { width: 100%; height: auto; display: block; overflow: visible }
+.map .path { fill: none; stroke: var(--c); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 16; opacity: .55 }
+.node { cursor: pointer } .node circle { stroke-width: 5 }
+.node.done circle { fill: var(--c); stroke: color-mix(in srgb, var(--c) 60%, #2A0A2A) }
+.node.open circle { fill: var(--tray); stroke: var(--c) }
+.node.lock { cursor: default } .node.lock circle { fill: var(--cell); stroke: var(--cell) }
+.node text { font: 800 22px 'Baloo 2', sans-serif; text-anchor: middle; dominant-baseline: central; fill: var(--ink) }
+.node.done text { fill: #fff } .node.lock text { fill: var(--muted); font-size: 18px }
+.node .st, .node.done .st { font-size: 15px; fill: var(--gold) }
+.node.here circle { animation: here 1s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center }
+@keyframes here { to { transform: scale(1.12) } }
+.storysheet .badge2 { width: 96px; height: 96px; border-radius: 50%; justify-self: center; display: grid; place-items: center; background: var(--c);
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--c) 60%, #2A0A2A), inset 0 -6px 0 rgba(0,0,0,.12) }
+.storysheet .badge2 svg { width: 58px; height: 58px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+.storysheet p { margin: 0; font-size: 17px; line-height: 1.5; text-wrap: pretty }
+.seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center }
+.seg legend { grid-column: 1 / -1; font-size: 14px; color: var(--muted); padding: 0; margin-bottom: 4px }
+.seg { border: 0; padding: 0; margin: 0 }
+.seg label { display: grid; gap: 0; padding: 8px 4px; min-height: 58px; border-radius: 16px; background: var(--btn); box-shadow: 0 4px 0 var(--btn-edge); cursor: pointer; font: 800 15px/1.15 'Baloo 2', sans-serif }
+.seg label small { font: 700 12px 'Nunito', sans-serif; color: var(--muted) }
+.seg input { position: absolute; opacity: 0; pointer-events: none }
+.seg label:has(input:checked) { background: var(--accent); color: var(--on-accent); box-shadow: 0 4px 0 var(--accent-edge) }
+.seg label:has(input:checked) small { color: var(--on-accent) }
+.seg label:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px }
 .levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 10px; max-height: 52vh; overflow-y: auto; padding: 4px 4px 10px }
 .levels button { min-height: 62px; font-size: 20px; line-height: 1 }
 .levels small { display: block; font-size: 12px; color: var(--gold); letter-spacing: 1px; min-height: 14px }
@@ -150,7 +179,7 @@ input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
   <nav class="bar">
     <button id="bHint" aria-label="Pista"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Pista<span class="badge" id="hints">3</span></button>
     <button id="bRestart" aria-label="Reiniciar"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reiniciar</button>
-    <button id="bLevels" aria-label="Niveles"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Niveles</button>
+    <button id="bLevels" aria-label="Mapa"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</button>
     <button id="bDaily" aria-label="Reto diario"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M12 13.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3z"/></svg>Diario</button>
   </nav>
 </div>
@@ -166,18 +195,34 @@ input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
 <div class="modal" id="mPlayers"><div class="sheet">
   <h2>¿Quién juega?</h2>
   <div class="players" id="playerList"></div>
-  <form class="row" id="fNew" autocomplete="off">
-    <input id="newName" maxlength="16" placeholder="Nombre nuevo" aria-label="Nombre del jugador nuevo">
-    <button class="primary" type="submit">Añadir</button>
+  <form id="fNew" autocomplete="off" style="display:grid;gap:12px">
+    <fieldset class="seg">
+      <legend>Jugador nuevo: ¿por dónde empieza?</legend>
+      <label><input type="radio" name="start" value="1" checked>Primera vez<small>Nivel 1</small></label>
+      <label><input type="radio" name="start" value="9">Ya sé jugar<small>Nivel 9</small></label>
+      <label><input type="radio" name="start" value="17">Quiero reto<small>Nivel 17</small></label>
+    </fieldset>
+    <div class="row">
+      <input id="newName" maxlength="16" placeholder="Nombre" aria-label="Nombre del jugador nuevo">
+      <button class="primary" type="submit">Añadir</button>
+    </div>
   </form>
   <div class="sub" id="pErr" role="alert"></div>
   <button id="bPClose">Cerrar</button>
 </div></div>
 
-<div class="modal" id="mLevels"><div class="sheet">
-  <h2>Niveles</h2>
-  <div class="levels" id="levelList"></div>
+<div class="modal" id="mLevels"><div class="sheet mapsheet">
+  <h2>Mapa</h2>
+  <div class="map" id="levelList"></div>
   <button id="bClose">Cerrar</button>
+</div></div>
+
+<div class="modal" id="mStory"><div class="sheet storysheet">
+  <div class="badge2" id="stBadge"><svg viewBox="0 0 24 24"><path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/></svg></div>
+  <span class="pill" id="stTag" style="justify-self:center">Capítulo 1</span>
+  <h2 id="stTitle"></h2>
+  <p id="stText"></p>
+  <button class="primary" id="bStory">¡Vamos!</button>
 </div></div>
 
 <script>
@@ -254,6 +299,38 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms) } catch {} };
 const todayKey = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate() };
 
+// La historia: 6 lugares de 8 niveles y un cielo final sin fin
+const CH_LEN = 8, CHAPTERS = [
+  { name: 'El Huerto de la Abuela', c: '#51CF66',
+    intro: 'Una ráfaga de viento traviesa ha enredado todas las veletas del huerto. Las flechas apuntan a todas partes y nadie sabe por dónde sopla el aire. Desenrédalas una a una para que vuelva la calma.',
+    outro: 'Las veletas giran tranquilas otra vez. Pero la ráfaga se ha escapado silbando hacia el mar…' },
+  { name: 'El Puerto', c: '#22B8CF',
+    intro: 'En el puerto los barcos no pueden zarpar: la ráfaga ha amontonado las flechas de los muelles y tapan todas las salidas. Ábreles paso.',
+    outro: 'Los barcos salen en fila, uno detrás de otro. A lo lejos, la ráfaga se cuela entre los árboles del bosque.' },
+  { name: 'El Bosque de los Ecos', c: '#845EF7',
+    intro: 'Entre los árboles, las flechas de los senderos se retuercen como raíces. Cada eco te despista. Mira bien antes de tocar.',
+    outro: 'Los senderos vuelven a llevar a algún sitio. La ráfaga sube, cada vez más alto, hacia la montaña.' },
+  { name: 'La Montaña Nevada', c: '#4C8DFF',
+    intro: 'Los caminos de nieve son estrechos y largos. Las flechas serpentean entre las rocas heladas: un choque aquí y resbalas.',
+    outro: 'Desde la cima se ve un desierto dorado… y un remolino de arena que baila sobre las dunas.' },
+  { name: 'El Desierto de Ámbar', c: '#FF9F43',
+    intro: 'El remolino ha esparcido flechas por todas las dunas. Hace calor, pero ya casi la tienes: la ráfaga está cansada.',
+    outro: 'Agotada, la ráfaga sube hasta las nubes para esconderse en su castillo.' },
+  { name: 'El Castillo de las Nubes', c: '#F06595',
+    intro: 'Aquí vive la ráfaga. No es mala: solo se aburría. Desenreda su castillo y quizá aprenda a jugar contigo en vez de contra ti.',
+    outro: 'La ráfaga se ríe y se convierte en una brisa suave. Desde hoy te acompaña en cada partida. ¡Fin de la historia… por ahora!' },
+  { name: 'El Cielo Infinito', c: '#F7B500',
+    intro: 'Ya no queda nada enredado… salvo para quien quiera más. Te damos la bienvenida al cielo infinito: niveles sin fin para quien quiera más reto.' },
+];
+const chapterOf = l => Math.min(Math.floor((l - 1) / CH_LEN), CHAPTERS.length - 1);
+function story(ch, outro) {
+  const C = CHAPTERS[ch];
+  $('stBadge').style.setProperty('--c', C.c); $('stTag').textContent = ch < CHAPTERS.length - 1 ? `Capítulo ${ch + 1}` : 'Epílogo';
+  $('stTitle').textContent = C.name; $('stText').textContent = outro ? C.outro : C.intro;
+  $('mStory').classList.add('open');
+}
+$('bStory').onclick = () => $('mStory').classList.remove('open');
+
 function start(l, isDaily = false) {
   level = l; daily = isDaily; lives = 3; hints = 3; mistakes = 0; done = false;
   const p = daily ? { n: 9, maxLen: 8, rot: .25 } : levelParams(l);
@@ -263,6 +340,8 @@ function start(l, isDaily = false) {
     : l === 4 ? 'Nuevo: las flechas redondas giran al tocarlas y salen cuando el camino queda libre.' : '';
   $('lvl').textContent = daily ? 'Reto diario' : 'Nivel ' + l;
   draw(); hud(); closeModals();
+  if (!daily) { const ch = chapterOf(l), seen = store.get('seen', []);
+    if (!seen.includes(ch)) { store.set('seen', [...seen, ch]); story(ch) } }
 }
 function hud(lost) {
   $('lives').setAttribute('aria-label', `${lives} ${lives === 1 ? 'vida' : 'vidas'}`);
@@ -384,8 +463,9 @@ function end(win) {
     store.set('max', Math.max(store.get('max', 1), level + 1)) }
   if (win && daily) store.set('daily', todayKey());
   $('endTag').textContent = daily ? 'Reto diario' : 'Nivel ' + level;
-  $('endTitle').textContent = win ? ['', '¡Superado!', '¡Muy bien!', '¡Perfecto!'][stars] : '¡Ups! Sin vidas';
-  $('endSub').textContent = win ? (mistakes ? `${mistakes} ${mistakes === 1 ? 'choque' : 'choques'}. ¡Sin choques consigues 3 estrellas!` : 'Sin un solo choque.') : 'Respira y vuelve a intentarlo.';
+  $('endTitle').textContent = win && !daily && level % CH_LEN === 0 && chapterOf(level) < CHAPTERS.length - 1 ? '¡Capítulo superado!' : win ? ['', '¡Superado!', '¡Muy bien!', '¡Perfecto!'][stars] : '¡Ups! Sin vidas';
+  const chEnd = win && !daily && level % CH_LEN === 0 && CHAPTERS[chapterOf(level)].outro;
+  $('endSub').textContent = chEnd ? CHAPTERS[chapterOf(level)].outro : win ? (mistakes ? `${mistakes} ${mistakes === 1 ? 'choque' : 'choques'}. ¡Sin choques consigues 3 estrellas!` : 'Sin un solo choque.') : 'Respira y vuelve a intentarlo.';
   $('endStars').innerHTML = [0, 1, 2].map(i => `<svg><use href="#${i < stars ? 'star' : 'star0'}"/></svg>`).join('');
   $('bNext').style.display = win && !daily ? '' : 'none';
   $('bRetry').className = win ? '' : 'primary'; $('bRetry').textContent = win ? 'Repetir' : 'Reintentar';
@@ -394,12 +474,21 @@ function end(win) {
 }
 function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')) }
 function showLevels() {
-  const max = store.get('max', 1), best = store.get('stars', {});
-  $('levelList').innerHTML = Array.from({ length: max }, (_, i) => i + 1).map(l =>
-    `<button data-l="${l}" class="${l === level && !daily ? 'cur' : ''}">${l}<small>${'★'.repeat(best[l] || 0)}</small></button>`).join('');
+  const max = store.get('max', 1), best = store.get('stars', {}), last = CHAPTERS.length - 1;
+  let html = '';
+  for (let ch = 0; ch <= Math.min(chapterOf(max) + 1, last); ch++) {
+    const C = CHAPTERS[ch], from = ch * CH_LEN + 1, to = ch < last ? from + CH_LEN - 1 : Math.max(from + CH_LEN - 1, max + 3), locked = from > max;
+    html += `<div class="banner${locked ? ' locked' : ''}" style="--c:${C.c}"><b>${ch < last ? 'Capítulo ' + (ch + 1) : 'Epílogo'} · ${C.name}</b><span>${locked ? 'Se abre al terminar el capítulo anterior' : 'Niveles ' + from + '–' + (ch < last ? to : '∞')}</span></div>`;
+    const pts = []; for (let l = from; l <= to; l++) { const i = l - from; pts.push([150 + Math.sin(i * 1.15 + ch) * 88, 46 + i * 84]) }
+    html += `<svg viewBox="0 0 300 ${pts[pts.length - 1][1] + 58}" style="--c:${C.c}"><polyline class="path" points="${pts.join(' ')}"/>` +
+      pts.map(([x, y], i) => { const l = from + i, st = best[l] || 0, cls = l > max ? 'lock' : st ? 'done' : 'open';
+        return `<g class="node ${cls}${l === max ? ' here' : ''}" data-l="${l}" role="button" aria-label="Nivel ${l}${st ? ', ' + st + ' estrellas' : ''}${l > max ? ', bloqueado' : ''}"><circle cx="${x}" cy="${y}" r="27"/><text x="${x}" y="${y + 1}">${l > max ? '·' : l}</text>${st ? `<text class="st" x="${x}" y="${y + 40}">${'★'.repeat(st)}</text>` : ''}</g>` }).join('') + '</svg>';
+  }
+  $('levelList').innerHTML = html;
   $('mLevels').classList.add('open');
+  $('levelList').querySelector('.here')?.scrollIntoView({ block: 'center' });
 }
-$('levelList').addEventListener('click', e => { const b = e.target.closest('button'); if (b) start(+b.dataset.l) });
+$('levelList').addEventListener('click', e => { const g = e.target.closest('[data-l]'); if (g && +g.dataset.l <= store.get('max', 1)) start(+g.dataset.l) });
 $('bHint').onclick = hint;
 $('bRestart').onclick = () => start(level, daily);
 $('bLevels').onclick = showLevels;
@@ -432,6 +521,8 @@ $('fNew').addEventListener('submit', e => {
   if (list.some(n => n.toLowerCase() === name.toLowerCase())) return $('pErr').textContent = 'Ese nombre ya existe.';
   // el progreso de antes de haber perfiles pasa al primer jugador
   if (!list.length) for (const k of ['max', 'stars', 'daily']) { const v = raw.get(k, null); if (v !== null) { raw.set(`p.${name}.${k}`, v); raw.del(k) } }
+  const first = +new FormData($('fNew')).get('start') || 1;
+  raw.set(`p.${name}.max`, Math.max(raw.get(`p.${name}.max`, 1), first));
   raw.set('profiles', [...list, name]); $('newName').value = ''; choose(name);
 });
 $('bWho').onclick = showPlayers;
