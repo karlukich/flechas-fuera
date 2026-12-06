@@ -137,7 +137,7 @@ const WORLD_LEN = 30, WORLDS = 10;
 const MECH_AT = { rot: 1, rocks: 2, ice: 3, link: 4, fog: 5, tapLimit: 6, timer: 7 };
 const MODE_TUNE = {
   facil: { off: 0, lives: 5, hints: 5, slack: .5, sec: 2 },
-  medio: { off: 20, lives: 4, hints: 3, slack: .25, sec: 1.8 },
+  medio: { off: 20, lives: 4, hints: 3, slack: .25, sec: 1.5 },
   dificil: { off: 45, lives: 3, hints: 2, slack: .12, sec: 1.3 },
 };
 function levelSpec(l, mode = 'facil', aspect = 1.4) {
