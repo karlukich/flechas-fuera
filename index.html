@@ -13,18 +13,18 @@
    COLOUR and TYPE: degradado melocotón→lila, flechas de colores caramelo; Baloo 2 + Nunito
    LAYOUT: cabecera, barra de progreso, tablero cuadrado, 4 botones gordos abajo */
 :root {
-  --bg1: #FFE3D3; --bg2: #F5D4F1; --tray: #FFF8F2; --cell: #F7E6DC; --ink: #3B1F3F; --muted: #8C6F8E;
-  --btn: #FFFFFF; --btn-edge: #E9C9DA; --accent: #FF5C8A; --accent-edge: #D63D6B; --on-accent: #FFFFFF;
+  --bg1: #FFE3D3; --bg2: #F5D4F1; --tray: #FFF8F2; --cell: #F7E6DC; --ink: #3B1F3F; --muted: #6E5470;
+  --btn: #FFFFFF; --btn-edge: #E9C9DA; --accent: #D92D63; --accent-edge: #A81E4A; --on-accent: #FFFFFF;
   --gold: #FFB020; --bad: #E03131; --shadow: rgba(120, 50, 90, .18);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg1: #1E1433; --bg2: #2E1A3E; --tray: #2A2042; --cell: #35294F; --ink: #FFF1F7; --muted: #B9A3C6;
-  --btn: #3A2C57; --btn-edge: #241A3A; --accent: #FF6F98; --accent-edge: #B93B63; --on-accent: #FFFFFF;
+  --btn: #3A2C57; --btn-edge: #241A3A; --accent: #D92D63; --accent-edge: #8E1C40; --on-accent: #FFFFFF;
   --gold: #FFC34D; --bad: #FF6B6B; --shadow: rgba(0, 0, 0, .45); color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg1: #1E1433; --bg2: #2E1A3E; --tray: #2A2042; --cell: #35294F; --ink: #FFF1F7; --muted: #B9A3C6;
-  --btn: #3A2C57; --btn-edge: #241A3A; --accent: #FF6F98; --accent-edge: #B93B63; --on-accent: #FFFFFF;
+  --btn: #3A2C57; --btn-edge: #241A3A; --accent: #D92D63; --accent-edge: #8E1C40; --on-accent: #FFFFFF;
   --gold: #FFC34D; --bad: #FF6B6B; --shadow: rgba(0, 0, 0, .45); color-scheme: dark }
 * { box-sizing: border-box; min-width: 0 }
 html, body { height: 100% }
@@ -104,6 +104,14 @@ button.primary { background: var(--accent); color: var(--on-accent); box-shadow:
 .levels .cur { background: var(--accent); color: var(--on-accent); box-shadow: 0 5px 0 var(--accent-edge) }
 .confetti { position: fixed; top: -12px; width: 10px; height: 14px; border-radius: 3px; z-index: 6; pointer-events: none; animation: fall linear forwards }
 @keyframes fall { to { transform: translate(var(--dx), 110vh) rotate(var(--r)) } }
+/* móvil en horizontal: tablero a la izquierda, controles a la derecha */
+@media (orientation: landscape) and (max-height: 540px) {
+  .app { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 260px); grid-template-rows: auto auto auto 1fr;
+    grid-template-areas: "stage head" "stage status" "stage tip" "stage bar"; column-gap: 20px; row-gap: 10px }
+  header { grid-area: head } .status { grid-area: status } .tip { grid-area: tip; font-size: 13px } .stage { grid-area: stage }
+  .bar { grid-area: bar; grid-template-columns: 1fr 1fr; align-self: end }
+  .board { margin-bottom: 10px }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important } .confetti { display: none } }
 </style>
 </head>
@@ -121,9 +129,9 @@ button.primary { background: var(--accent); color: var(--on-accent); box-shadow:
     <span class="pill" id="lvl">Nivel 1</span>
   </header>
   <div class="status">
-    <div class="hearts" id="lives" aria-label="Vidas"></div>
+    <div class="hearts" id="lives" role="img" aria-label="3 vidas"></div>
     <div class="progress" aria-hidden="true"><i id="prog"></i></div>
-    <span class="count" id="count"></span>
+    <span class="count" id="count" aria-label="Flechas restantes"></span>
   </div>
   <div class="tip" id="tip"></div>
   <div class="stage"><div class="board" id="board"><svg id="svg" role="img" aria-label="Tablero"></svg></div></div>
@@ -200,7 +208,7 @@ function generate(n, maxLen, seed, rot = 0) {
   }
   return { n, arrows, occ };
 }
-function levelParams(l) { return { n: Math.min(4 + Math.floor((l - 1) / 2), 11), maxLen: Math.min(2 + Math.floor(l / 3), 8),
+function levelParams(l) { return { n: Math.min(4 + Math.floor((l - 1) / 2), 9), maxLen: Math.min(2 + Math.floor(l / 3), 10),
   rot: l < 4 ? 0 : Math.min(.12 + (l - 4) * .02, .3) } }
 
 // autocomprobación: los 40 primeros niveles y el diario se pueden resolver
@@ -221,7 +229,7 @@ const todayKey = () => { const d = new Date(); return d.getFullYear() * 10000 + 
 
 function start(l, isDaily = false) {
   level = l; daily = isDaily; lives = 3; hints = 3; mistakes = 0; done = false;
-  const p = daily ? { n: 10, maxLen: 7, rot: .25 } : levelParams(l);
+  const p = daily ? { n: 9, maxLen: 8, rot: .25 } : levelParams(l);
   G = generate(p.n, p.maxLen, daily ? todayKey() : l * 7919, p.rot);
   $('tip').textContent = daily ? (store.get('daily', 0) === todayKey() ? 'Reto de hoy ya superado. ¡Puedes repetirlo!' : 'Reto diario: un tablero nuevo cada día.')
     : l === 1 ? 'Toca una flecha: sale volando si nada le tapa el camino.'
@@ -230,6 +238,7 @@ function start(l, isDaily = false) {
   draw(); hud(); closeModals();
 }
 function hud(lost) {
+  $('lives').setAttribute('aria-label', `${lives} ${lives === 1 ? 'vida' : 'vidas'}`);
   $('lives').innerHTML = [0, 1, 2].map(i => `<svg class="${i < lives ? '' : 'off'}${lost && i === lives ? ' lost' : ''}"><use href="#heart"/></svg>`).join('');
   $('hints').textContent = hints; $('bHint').disabled = !hints;
   const left = G.arrows.filter(a => !a.gone).length, total = G.arrows.length;
