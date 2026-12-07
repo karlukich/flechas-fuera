@@ -655,6 +655,7 @@ function burst(x, y, color) {
 }
 // Las reglas las decide engine.js (tapAction); aquí solo se anima. El estado lógico cambia al momento.
 function tap(a) {
+  if (a && a.moving && a.rot && !a.gone && !done) { a.queued = (a.queued || 0) + 1; return } // toque durante el giro: se aplica al terminarlo
   if (!a || a.gone || done || a.moving) return;
   clearHint();
   const r = tapAction(a, G);
@@ -687,7 +688,7 @@ function spin(a, go) {
   const step = now => { const k = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - (1 - k) ** 3;
     a.el.setAttribute('transform', `rotate(${90 * e - 90} ${cx + .5} ${cy + .5})`);
     if (k < 1) return requestAnimationFrame(step);
-    a.el.removeAttribute('transform'); a.moving = false; busy--; if (go) launch(a) };
+    a.el.removeAttribute('transform'); a.moving = false; busy--; if (go) launch(a); else if (a.queued) { a.queued--; tap(a) } };
   requestAnimationFrame(step);
 }
 function launch(a) {
