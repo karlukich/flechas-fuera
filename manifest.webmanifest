@@ -1,6 +1,6 @@
 {
-  "name": "Flechas Fuera",
-  "short_name": "Flechas",
+  "name": "Flechazo",
+  "short_name": "Flechazo",
   "description": "Puzzle de flechas: sácalas del tablero en el orden correcto.",
   "lang": "es",
   "start_url": "./",
