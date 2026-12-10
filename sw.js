@@ -1,5 +1,5 @@
 // Red primero (siempre la última versión con conexión) y copia en caché para jugar sin conexión.
-const CACHE = 'flechas-v8';
+const CACHE = 'flechas-v9';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'index.html', 'engine.js', 'worlds.js', 'extras.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png']))) });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

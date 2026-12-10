@@ -395,6 +395,21 @@ const raw = { get(k, d) { try { return JSON.parse(localStorage.getItem('flechas.
               del(k) { try { localStorage.removeItem('flechas.' + k) } catch {} } };
 // cada jugador guarda su progreso con su propio prefijo
 let player = raw.get('current', null);
+// Jugador por defecto: el último elegido en el menú o en cualquier juego (juegos.current). Si aquí no existe, se da de alta
+// con el modo que ya usa en otros juegos, para no tener que elegirlo al entrar.
+const shared = { get() { try { const v = JSON.parse(localStorage.getItem('juegos.current')); return typeof v === 'string' && v ? v : null } catch { return null } },
+                 set(n) { try { localStorage.setItem('juegos.current', JSON.stringify(n)) } catch {} } };
+{ const def = shared.get(), list = raw.get('profiles', []);
+  if (def) {
+    if (!list.includes(def)) {
+      let mode = 'medio';
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.endsWith(`.p.${def}.mode`)) { try { mode = JSON.parse(localStorage.getItem(k)) || mode } catch {} break } }
+      if (!list.length) for (const k of ['max', 'stars', 'daily']) { const v = raw.get(k, null); if (v !== null) { raw.set(`p.${def}.${k}`, v); raw.del(k) } } // progreso de antes de los perfiles
+      raw.set(`p.${def}.mode`, mode); raw.set('profiles', [...list, def]);
+    }
+    player = def; raw.set('current', def);
+  } else if (player && list.includes(player)) shared.set(player);
+}
 const store = { get: (k, d) => raw.get(`p.${player}.${k}`, d), set: (k, v) => raw.set(`p.${player}.${k}`, v) };
 const COLORS = ['#FF6B6B', '#FF9F43', '#F7B500', '#51CF66', '#22B8CF', '#4C8DFF', '#845EF7', '#F06595'];
 let G, level = 0, daily = false, lives, hints, mistakes, busy = 0, done, taps = 0, secs = 0, timerId = 0;
@@ -522,13 +537,15 @@ function start(l, isDaily = false) {
   level = l; daily = isDaily;
   const w = daily ? LAST : worldOf(l), k = (l - 1) % WORLD_LEN, tip = dataOf(w).tip, notice = !daily && raw.get('notice', 0);
   $('tip').textContent = notice ? 'Novedad: 10 mundos de 30 niveles con reglas nuevas. Conservas tu nivel, pero los tableros han cambiado.'
-    : daily ? (store.get('daily', 0) === todayKey() ? 'Reto de hoy ya superado. ¡Puedes repetirlo!' : 'Reto diario: un tablero nuevo cada día.')
-    : l === 1 ? 'Toca una flecha: sale volando si nada le tapa el camino.'
+    : daily ? '' // se rellena al generar el tablero: explica las piezas que trae
+    : l === 1 ? 'Toca una flecha: sale volando si nada le tapa el camino. Si choca, pierdes una vida.'
     : tip && k < 3 && w < LAST ? tip : k === WORLD_LEN - 1 ? '¡Nivel final del mundo! Un tablero más grande de lo normal.' : '';
   if (notice) raw.del('notice');
   $('lvl').textContent = daily ? 'Diario' : 'Nivel ' + l;
   closeModals(); $('intro').classList.remove('open');
   G = daily ? makeLevel(125, 'medio', stageAspect(), todayKey()) : makeLevel(l, modeKey(player), stageAspect(), l * 7919);
+  if (daily) { const has = f => G.arrows.some(f), parts = [has(a => a.rot) && 'las redondas giran al tocarlas', has(a => a.ice) && 'el hielo pide dos toques', has(a => a.link >= 0) && 'las de cuerda salen juntas'].filter(Boolean);
+    $('tip').textContent = (store.get('daily', 0) === todayKey() ? 'Reto de hoy ya superado: puedes repetirlo. ' : 'Reto diario, nuevo cada día. ') + (parts.length ? 'Ojo: ' + parts.join(', ') + '.' : '') }
   maxLives = lives = daily ? 3 : G.spec.lives; hints = daily ? 3 : G.spec.hints; mistakes = 0; done = false; taps = 0; secs = G.seconds;
   applyTheme(w); draw(); hud();
   if (secs) timerId = setInterval(tick, 1000);
@@ -725,10 +742,12 @@ function end(win, why) {
   $('endMedal').textContent = news.join(' · ');
   const wEnd = win && !daily && worldEnd(level);
   $('endTag').textContent = daily ? 'Reto diario' : 'Nivel ' + level;
-  $('endTitle').textContent = wEnd ? '¡Mundo superado!' : win ? ['', '¡Superado!', '¡Muy bien!', '¡Perfecto!'][stars]
+  const pick = a => a[(daily ? todayKey() : level) % a.length]; // varía la frase de un nivel a otro
+  $('endTitle').textContent = wEnd ? '¡Mundo superado!' : win ? pick([[], ['¡Superado!', '¡Conseguido!', '¡Lo lograste!', '¡Fuera nudos!'], ['¡Muy bien!', '¡Bien hecho!', '¡Casi perfecto!', '¡Qué buena mano!'], ['¡Perfecto!', '¡Impecable!', '¡Ni un roce!', '¡Limpísimo!', '¡De maravilla!']][stars])
     : why === 'time' ? '¡Se acabó el tiempo!' : why === 'taps' ? '¡Sin toques!' : '¡Ups! Sin vidas';
-  $('endSub').textContent = wEnd ? 'Pulsa «Siguiente» para ver qué pasa ahora…' : win ? (mistakes ? `${mistakes} ${mistakes === 1 ? 'choque' : 'choques'}. ¡Sin choques consigues 3 estrellas!` : 'Sin un solo choque.')
-    : why === 'time' ? 'Hay que ir un poco más rápido. ¡Tú puedes!' : why === 'taps' ? 'Cada toque cuenta: piensa el orden antes de tocar.' : 'Respira y vuelve a intentarlo.';
+  $('endSub').textContent = wEnd ? 'Pulsa «Siguiente» para ver qué pasa ahora…' : win ? (mistakes ? `${mistakes} ${mistakes === 1 ? 'choque' : 'choques'}. ¡Sin choques consigues 3 estrellas!` : pick(['Sin un solo choque.', 'Todas fuera a la primera.', 'Ni una flecha chocó.', 'El viento vuelve a soplar tranquilo.']))
+    : why === 'time' ? 'Empieza por las flechas que apuntan al borde: salen seguro y ganas tiempo.' : why === 'taps' ? 'No gastes toques en flechas bloqueadas: sigue con la vista su camino antes de tocar.'
+    : 'Antes de tocar, sigue con la vista el camino de cada flecha hasta el borde. Si dudas, la Pista señala una que puede salir.';
   $('endStars').innerHTML = [0, 1, 2].map(i => `<svg><use href="#${i < stars ? 'star' : 'star0'}"/></svg>`).join('');
   $('bNext').style.display = win && !daily ? '' : 'none';
   $('bRetry').className = win ? '' : 'primary'; $('bRetry').textContent = win ? 'Repetir' : 'Reintentar';
@@ -803,7 +822,7 @@ function showPlayers() {
   $('mPlayers').classList.add('open');
 }
 function choose(name, play) {
-  player = name; raw.set('current', name);
+  player = name; raw.set('current', name); shared.set(name);
   $('whoName').textContent = name; avatar($('whoAv'), name);
   $('iWhoName').textContent = name; avatar($('iWhoAv'), name);
   if (play || !$('intro').classList.contains('open')) start(store.get('max', 1)); else { closeModals(); showIntro() }

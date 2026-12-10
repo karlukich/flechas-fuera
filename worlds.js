@@ -10,7 +10,7 @@ const BOLT = `<path d="M2 -14 L-6 2 H0 L-3 14 L7 -4 H1z" fill="#FFE066" stroke="
 
 const WORLD_DATA = [
   { name: 'El Huerto de la Abuela', c: '#51CF66', theme: ['#51CF66', '#FFD43B', '#A0522D'],
-    intro: 'Una ráfaga de viento traviesa ha enredado todas las veletas del huerto. Las flechas apuntan a todas partes y nadie sabe por dónde sopla el aire. Desenrédalas una a una: cada flecha sale volando si nada le tapa el camino.',
+    intro: 'Una ráfaga de viento traviesa ha enredado todas las veletas del huerto. Las flechas apuntan a todas partes y nadie sabe por dónde sopla el aire. Desenrédalas una a una: toca una flecha y sale volando si nada le tapa el camino. Si choca con otra, pierdes una vida.',
     mid: 'La abuela se asoma a la ventana: «¡Esa ráfaga no para quieta! Ayer me despeinó las lechugas». A lo lejos, una nubecilla con ojos se ríe y se esconde detrás del pajar.',
     outro: 'Las veletas giran tranquilas otra vez. Pero la ráfaga se ha escapado silbando hacia el mar…',
     scene: () => `<circle cx="335" cy="42" r="24" fill="var(--t2)"/><path d="M0 118 Q100 78 200 112 T400 100 V160 H0Z" fill="var(--t1)"/><path d="M0 138 Q120 110 260 132 T400 128 V160 H0Z" fill="color-mix(in srgb, var(--t1) 70%, #1b4d1b)"/>` +
@@ -45,10 +45,10 @@ const WORLD_DATA = [
     landmark: ['El roble de los ecos', `<rect x="-4" y="0" width="8" height="18" fill="#6B4430"/><circle cy="-8" r="15" fill="var(--t1)"/><circle cx="-11" cy="-1" r="9" fill="var(--t1)"/><circle cx="11" cy="-1" r="9" fill="var(--t1)"/><circle cx="4" cy="-12" r="3" fill="var(--t2)"/>`] },
 
   { name: 'La Montaña Nevada', c: '#4C8DFF', theme: ['#74C0FC', '#4C6EF5', '#FFFFFF'],
-    intro: 'Hace tanto frío que algunas flechas se han congelado. Novedad: las flechas de hielo necesitan dos toques. El primero rompe el hielo y el segundo las hace salir.',
+    intro: 'Hace tanto frío que algunas flechas se han congelado. Novedad: las flechas de hielo necesitan dos toques. El primero rompe el hielo (sin gastar vida) y el segundo la hace salir, si tiene el camino libre.',
     mid: 'Un pastor de cabras te cuenta que la ráfaga estornudó sobre la cumbre y lo dejó todo helado. «Parece asustada», dice. «Como si huyera de algo».',
     outro: 'Desde la cima se ve un desierto dorado… y un remolino de arena que baila sobre las dunas.',
-    tip: 'Las flechas con hielo necesitan dos toques: el primero rompe el hielo.',
+    tip: 'Las flechas con hielo necesitan dos toques: el primero solo rompe el hielo.',
     scene: () => `<path d="M-20 140 L80 40 L150 110 L230 20 L330 120 L380 70 L440 140 V160 H-20Z" fill="var(--t2)"/>` +
       `<path d="M60 60 L80 40 L100 60 L90 56 L80 64 L70 56Z M208 42 L230 20 L252 42 L240 38 L230 48 L220 38Z" fill="var(--t3)"/>` +
       `<path d="M0 135 Q200 115 400 135 V160 H0Z" fill="#fff"/>` + range(14, i => `<circle cx="${(i * 71) % 400}" cy="${(i * 37) % 90 + 10}" r="2.5" fill="#fff"/>`),
@@ -68,7 +68,7 @@ const WORLD_DATA = [
     landmark: ['La gran duna', `<path d="M-24 16 L0 -16 L24 16z" fill="#E8B96A"/><path d="M0 -16 L24 16 H6z" fill="#C9954A"/>`] },
 
   { name: 'El Mar de Nubes', c: '#B197FC', theme: ['#99E9F2', '#B197FC', '#FFFFFF'],
-    intro: 'Por encima del desierto flota un mar de nubes blandas. Novedad: algunas flechas están escondidas bajo la niebla. Se descubren cuando se vacía una casilla a su lado. Hasta entonces no se pueden tocar.',
+    intro: 'Por encima del desierto flota un mar de nubes blandas. Novedad: algunas flechas están escondidas bajo la niebla. Se descubren en cuanto queda un hueco a su lado. Hasta entonces no se pueden tocar: saca primero las de alrededor.',
     mid: 'Entre la niebla oyes un hipo: ¡hip! Es la ráfaga, temblando. «No me riñas», susurra. «La Gran Tormenta viene detrás de mí».',
     outro: 'La ráfaga se atreve a hablarte: «Ayúdame a llegar a casa. Antes de mi castillo están los molinos… y el volcán».',
     tip: 'Las flechas bajo la niebla aparecen cuando se vacía una casilla a su lado.',
@@ -79,17 +79,17 @@ const WORLD_DATA = [
     landmark: ['El arcoíris', `<path d="M-22 12 a22 22 0 0 1 44 0" fill="none" stroke="#FF8787" stroke-width="5"/><path d="M-16 12 a16 16 0 0 1 32 0" fill="none" stroke="#FFD43B" stroke-width="5"/><path d="M-10 12 a10 10 0 0 1 20 0" fill="none" stroke="#69DB7C" stroke-width="5"/>${CLOUD('#fff')}`] },
 
   { name: 'La Ciudad de los Molinos', c: '#F59F00', theme: ['#FFD43B', '#FF8787', '#8B5A2B'],
-    intro: 'Los molineros guardan el viento en sacos y lo cuentan soplo a soplo. Novedad: aquí los toques están contados. Si se acaban antes de vaciar el tablero, hay que repetir el nivel. Piensa antes de tocar.',
+    intro: 'Los molineros guardan el viento en sacos y lo cuentan soplo a soplo. Novedad: aquí los toques están contados. Romper hielo y girar flechas también gasta toques. Si se acaban antes de vaciar el tablero, hay que repetir el nivel. Piensa antes de tocar.',
     mid: 'El alcalde de los molinos anota cada soplo en un libro enorme. «La Tormenta pasó anoche y nos robó cien vientos», protesta. «¡Cien!».',
     outro: 'Los molinos vuelven a girar. Al fondo, una montaña echa humo: el volcán. La ráfaga traga saliva.',
-    tip: 'Tienes los toques contados: mira el contador antes de tocar.',
+    tip: 'Toques contados (la manita de arriba). Romper hielo y girar también cuentan.',
     scene: () => `<path d="M0 120 Q100 96 200 118 T400 110 V160 H0Z" fill="var(--t1)"/>` + range(4, i => `<g transform="translate(${60 + i * 95} ${92 - (i % 2) * 8}) scale(2)">${MILL(1)}</g>`) +
       `<path d="M0 140 Q200 124 400 140 V160 H0Z" fill="color-mix(in srgb, var(--t1) 70%, #8B5A2B)"/>`,
     decos: [MILL(.9), `<path d="M0 12 V0" stroke="#2F9E44" stroke-width="2.5"/><path d="M-6 -2 q6 -12 12 0 q-6 6 -12 0z" fill="var(--t2)"/>`, `<path d="M-12 10 q12 -26 24 0z" fill="#E8B96A"/>`, `<circle r="7" fill="#FFD43B"/><circle r="3" fill="#8B5A2B"/>`],
     landmark: ['El gran molino', MILL(1.4)] },
 
   { name: 'El Volcán Dormilón', c: '#FA5252', theme: ['#FF6B35', '#C92A2A', '#495057'],
-    intro: 'El volcán ronca y la lava avanza despacio. Novedad: cada nivel tiene una cuenta atrás. Vacía el tablero antes de que llegue a cero.',
+    intro: 'El volcán ronca y la lava avanza despacio. Novedad: cada nivel tiene una cuenta atrás (el reloj de arriba). Vacía el tablero antes de que llegue a cero. El reloj se para mientras lees o miras el mapa.',
     mid: 'El volcán bosteza y suelta un anillo de humo. «Tranquila, ráfaga», retumba. «La Tormenta no se atreve a acercarse al fuego».',
     outro: 'La lava se enfría en rocas brillantes. Al otro lado aparece, por fin, el castillo de la ráfaga.',
     tip: 'Hay cuenta atrás: vacía el tablero antes de que llegue a cero.',
